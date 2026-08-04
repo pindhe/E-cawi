@@ -1,6 +1,5 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import LanguageDetector from 'i18next-browser-languagedetector'
 
 const resources = {
   en: {
@@ -44,6 +43,12 @@ const resources = {
         quickLinks: 'Quick Links', newsletter: 'Newsletter', subscribe: 'Subscribe',
         emailPlaceholder: 'Enter your email', copyright: '© 2026 Caawi. All rights reserved.',
         faq: 'FAQ', privacy: 'Privacy Policy', terms: 'Terms of Service', help: 'Help Center', blog: 'Blog',
+        description: 'Somaliland\'s trusted crowdfunding platform for medical, education, emergency, and community causes.',
+        followUs: 'Follow Us', newsletterDesc: 'Get updates on new campaigns, success stories, and community impact.',
+        subscribeSuccess: 'Subscribed to newsletter!', paymentMethods: 'Secure Payment Methods',
+        categories: {
+          medical: 'Medical', education: 'Education', emergency: 'Emergency', verified: 'Verified Campaigns',
+        },
       },
       common: {
         loading: 'Loading...', error: 'Something went wrong', save: 'Save', cancel: 'Cancel',
@@ -51,62 +56,15 @@ const resources = {
       },
     },
   },
-  so: {
-    translation: {
-      nav: {
-        home: 'Bogga Hore', about: 'Nagu Saabsan', campaigns: 'Ololaayaasha', contact: 'Nala Soo Xiriir',
-        login: 'Gal', register: 'Is Diiwaangeli', dashboard: 'Dashboard-ka', admin: 'Maamulka',
-        createCampaign: 'Bilow Olol', logout: 'Ka Bax', search: 'Raadi ololaayaal...',
-      },
-      hero: {
-        title: 'Wadajir Waxaan Badeli Karnaa Nolosha',
-        subtitle: 'Madal la isku halayn karo oo Somaliland ah. Taageero caafimaad, waxbarasho, degdeg, iyo mashaariic bulsho.',
-        cta: 'Baadh Ololaayaasha', create: 'Bilow Ururinta',
-      },
-      campaign: {
-        raised: 'La Ururiyay', goal: 'Hadaf', donors: 'Deeq-bixiyeyaal', daysLeft: 'maalmood ayaa hadhay',
-        donate: 'Deeq Bixi', share: 'Wadaag', favorite: 'Kaydi', verified: 'La Xaqiijiyay',
-        emergency: 'Degdeg', featured: 'La Soo Bandhigay', report: 'Sheeg',
-      },
-      sections: {
-        featured: 'Ololaha La Soo Bandhigay', trending: 'Kuwa Caanka ah', newest: 'Ololaha Cusub',
-        verified: 'Ololaha La Xaqiijiyay', emergency: 'Ololaha Degdegga ah', categories: 'Baadh Qaybaha',
-      },
-      donate: {
-        title: 'Deeq Bixi', amount: 'Qadarka Deeqda', custom: 'Qadar Gaar ah',
-        payment: 'Habka Lacag Bixinta', anonymous: 'Deeq Bixi si Qarsoodi ah', message: 'Farriin U Dir',
-        summary: 'Koobitaanka Deeqda', confirm: 'Xaqiiji Deeqda', receipt: 'Rasiidka',
-      },
-      auth: {
-        login: 'Gal', register: 'Samee Akoon', email: 'Iimaylka', password: 'Furaha Sirta ah',
-        forgotPassword: 'Furaha Sirta ah Ma Ilowday?', resetPassword: 'Dib u Deji Furaha', noAccount: 'Akoon ma lihid?',
-        hasAccount: 'Akoon horey u leedahay?', firstName: 'Magaca Koowaad', lastName: 'Magaca Aabaha',
-        phone: 'Lambarka Taleefanka', confirmPassword: 'Xaqiiji Furaha', googleLogin: 'Ku Sii Wad Google',
-      },
-      dashboard: {
-        profile: 'Profile-ka', myCampaigns: 'Ololahayga', createCampaign: 'Abuur Olol',
-        donations: 'Taariikhda Deeqaha', saved: 'Ololaha La Kaydiyay', notifications: 'Ogeysiisyada',
-        settings: 'Dejinta', receipts: 'Rasiidyada',
-      },
-      footer: {
-        quickLinks: 'Xiriirinta Degdegga ah', newsletter: 'Wargeyska', subscribe: 'Is Diiwaangeli',
-        emailPlaceholder: 'Geli iimaylkaaga', copyright: '© 2026 Caawi. Xuquuqda oo dhan waa la ilaaliyay.',
-        faq: 'Su\'aalaha', privacy: 'Siyaasadda Asturnaanta', terms: 'Shuruudaha', help: 'Xarunta Caawinta', blog: 'Blog',
-      },
-      common: {
-        loading: 'Waa la soo rarayaa...', error: 'Wax baa khaldamay', save: 'Kaydi', cancel: 'Jooji',
-        submit: 'Gudbi', edit: 'Wax ka beddel', delete: 'Tirtir', back: 'Dib u noqo', viewAll: 'Arag Dhammaan',
-      },
-    },
-  },
 }
 
 i18n
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
+    lng: 'en',
     fallbackLng: 'en',
+    supportedLngs: ['en'],
     interpolation: { escapeValue: false },
   })
 

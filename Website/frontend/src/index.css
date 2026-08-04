@@ -3,10 +3,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: #16A34A;
-  --color-primary-dark: #15803D;
-  --color-secondary: #2563EB;
+  --color-primary: #E53935;
+  --color-primary-dark: #C62828;
+  --color-secondary: #16A34A;
   --color-accent: #F59E0B;
+  --color-brand-heart: #FF4B4B;
   --font-sans: 'Inter', system-ui, sans-serif;
 }
 
@@ -58,14 +59,14 @@ body {
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #16A34A, #2563EB);
+  background: linear-gradient(135deg, #E53935, #16A34A);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .hero-gradient {
-  background: linear-gradient(135deg, rgba(22, 163, 74, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(229, 57, 53, 0.1) 0%, rgba(22, 163, 74, 0.1) 100%);
 }
 
 [dir="rtl"] .rtl-flip {

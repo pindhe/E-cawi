@@ -173,9 +173,17 @@ export interface CampaignFilters {
   verified?: boolean
   emergency?: boolean
   featured?: boolean
+  section?: 'featured' | 'trending' | 'newest' | 'verified' | 'emergency'
   ordering?: string
   page?: number
   page_size?: number
+}
+
+export interface PublicStats {
+  total_campaigns: number
+  total_raised: number
+  total_donors: number
+  total_cities: number
 }
 
 export interface DonateData {

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import type { Category } from '@/types'
 import { getCategoryColor } from '@/lib/utils'
 
@@ -15,8 +14,6 @@ interface CategoryFilterProps {
 }
 
 export default function CategoryFilter({ categories, selected, onSelect }: CategoryFilterProps) {
-  const { i18n } = useTranslation()
-
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
       {categories.map(cat => (
@@ -30,7 +27,7 @@ export default function CategoryFilter({ categories, selected, onSelect }: Categ
         >
           <span className="text-2xl block mb-2">{categoryIcons[cat.slug] || '📋'}</span>
           <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${getCategoryColor(cat.slug)}`}>
-            {i18n.language === 'so' && cat.name_so ? cat.name_so : cat.name}
+            {cat.name}
           </span>
         </Link>
       ))}

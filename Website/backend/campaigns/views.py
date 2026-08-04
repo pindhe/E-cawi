@@ -3,6 +3,7 @@ import os
 from django.db.models import Q, Sum
 from django_filters import rest_framework as filters
 from rest_framework import generics, permissions, status, viewsets
+from rest_framework.views import APIView
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -178,6 +179,23 @@ class CampaignViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(campaign=campaign)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class PublicStatsView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        approved = Campaign.objects.filter(status=Campaign.Status.APPROVED)
+        aggregates = approved.aggregate(
+            total_raised=Sum('raised_amount'),
+            total_donors=Sum('donor_count'),
+        )
+        return Response({
+            'total_campaigns': approved.count(),
+            'total_raised': float(aggregates['total_raised'] or 0),
+            'total_donors': aggregates['total_donors'] or 0,
+            'total_cities': approved.exclude(city='').values('city').distinct().count(),
+        })
 
 
 class GlobalSearchView(generics.ListAPIView):

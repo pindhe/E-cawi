@@ -114,6 +114,43 @@ export function getImageUrl(path?: string): string {
 
 
 
+const categoryHeroImages: Record<string, string> = {
+  medical: 'https://images.unsplash.com/photo-1532629345422-7515f3d4bb93?w=1920&q=80&auto=format&fit=crop',
+  education: 'https://images.unsplash.com/photo-1497633769975-fd975789e154?w=1920&q=80&auto=format&fit=crop',
+  emergency: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1920&q=80&auto=format&fit=crop',
+  family: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=80&auto=format&fit=crop',
+  mosque: 'https://images.unsplash.com/photo-1564769662533-597a5d0a49bd?w=1920&q=80&auto=format&fit=crop',
+  business: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=1920&q=80&auto=format&fit=crop',
+  orphan: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1920&q=80&auto=format&fit=crop',
+  community: 'https://images.unsplash.com/photo-1593113598332-c288282e2963?w=1920&q=80&auto=format&fit=crop',
+}
+
+
+
+export function getCampaignHeroImage(campaign: { cover_image?: string; category?: { slug: string } }): string {
+  if (campaign.cover_image) return getImageUrl(campaign.cover_image)
+  const slug = campaign.category?.slug
+  if (slug && categoryHeroImages[slug]) return categoryHeroImages[slug]
+  return categoryHeroImages.community
+}
+
+
+
+export function formatCompactStat(value: number, type: 'number' | 'currency' = 'number'): string {
+  if (type === 'currency') {
+    if (value >= 1_000_000) {
+      const millions = value / 1_000_000
+      return `$${millions >= 10 ? Math.floor(millions) : millions.toFixed(1).replace(/\.0$/, '')}M+`
+    }
+    if (value >= 1_000) return `$${Math.floor(value / 1_000)}K+`
+    return formatCurrency(value)
+  }
+  if (value >= 1_000) return `${Math.floor(value / 1_000)}K+`
+  return `${value}+`
+}
+
+
+
 const categoryColors: Record<string, string> = {
 
   medical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',

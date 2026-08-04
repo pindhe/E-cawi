@@ -32,6 +32,7 @@ import PrivacyPage from '@/pages/PrivacyPage'
 import TermsPage from '@/pages/TermsPage'
 import HelpPage from '@/pages/HelpPage'
 import BlogPage from '@/pages/BlogPage'
+import BlogPostPage from '@/pages/BlogPostPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30000, retry: 1 } },
@@ -44,14 +45,16 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
+              {/* Auth pages — no navbar/footer */}
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
                 <Route path="campaigns/:slug" element={<CampaignDetailPage />} />
                 <Route path="campaigns/:slug/donate" element={<DonatePage />} />
                 <Route path="campaigns/create" element={<CreateCampaignPage />} />
                 <Route path="search" element={<SearchPage />} />
-                <Route path="login" element={<LoginPage />} />
-                <Route path="register" element={<RegisterPage />} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="reset-password" element={<ResetPasswordPage />} />
                 <Route path="about" element={<AboutPage />} />
@@ -61,6 +64,7 @@ export default function App() {
                 <Route path="terms" element={<TermsPage />} />
                 <Route path="help" element={<HelpPage />} />
                 <Route path="blog" element={<BlogPage />} />
+                <Route path="blog/:slug" element={<BlogPostPage />} />
                 <Route path="dashboard" element={<DashboardLayout />}>
                   <Route index element={<ProfilePage />} />
                   <Route path="campaigns" element={<MyCampaignsPage />} />
@@ -89,4 +93,4 @@ export default function App() {
     </QueryClientProvider>
   )
 }
-
+
