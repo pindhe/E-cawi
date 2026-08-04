@@ -1,1 +1,32 @@
-s make 
+# Dependencies
+Website/frontend/node_modules/
+
+# Environment
+Website/backend/.env
+
+# Build
+Website/frontend/dist/
+Website/backend/staticfiles/
+
+# Database
+Website/backend/db.sqlite3
+Website/backend/media/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
