@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import '@/i18n'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ThemeProvider } from '@/contexts/ThemeContext'
-import Layout from '@/components/layout/Layout'
+import Layout, { OpenCreateCampaignModal } from '@/components/layout/Layout'
 import HomePage from '@/pages/HomePage'
 import CampaignDetailPage from '@/pages/CampaignDetailPage'
 import DonatePage from '@/pages/DonatePage'
@@ -14,13 +14,10 @@ import LoginPage from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
-import DashboardLayout from '@/pages/dashboard/DashboardLayout'
-import ProfilePage from '@/pages/dashboard/ProfilePage'
+import RequireAuth from '@/components/auth/RequireAuth'
 import MyCampaignsPage from '@/pages/dashboard/MyCampaignsPage'
-import DonationHistoryPage from '@/pages/dashboard/DonationHistoryPage'
-import SavedCampaignsPage from '@/pages/dashboard/SavedCampaignsPage'
-import NotificationsPage from '@/pages/dashboard/NotificationsPage'
 import SettingsPage from '@/pages/dashboard/SettingsPage'
+import NotificationsPage from '@/pages/dashboard/NotificationsPage'
 import AdminLayout from '@/pages/admin/AdminLayout'
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
 import AdminCampaignsPage from '@/pages/admin/AdminCampaignsPage'
@@ -50,34 +47,42 @@ export default function App() {
               <Route path="register" element={<RegisterPage />} />
               <Route path="campaigns/:slug/donate" element={<DonatePage />} />
 
+              {/* Admin — no site navbar/footer */}
+              <Route path="admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="campaigns" element={<AdminCampaignsPage />} />
+                <Route path="campaigns/create" element={<CreateCampaignPage />} />
+                <Route path="users" element={<AdminUsersPage />} />
+              </Route>
+
+              {/* Legacy user dashboard — removed; send to home */}
+              <Route path="dashboard/*" element={<Navigate to="/" replace />} />
+
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
                 <Route path="campaigns/:slug" element={<CampaignDetailPage />} />
-                <Route path="campaigns/create" element={<CreateCampaignPage />} />
+                <Route path="campaigns/create" element={<OpenCreateCampaignModal />} />
                 <Route path="search" element={<SearchPage />} />
+                <Route path="my-campaigns" element={<RequireAuth><MyCampaignsPage /></RequireAuth>} />
+                <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+                <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="reset-password" element={<ResetPasswordPage />} />
                 <Route path="about" element={<AboutPage />} />
+                <Route path="About" element={<Navigate to="/about" replace />} />
                 <Route path="contact" element={<ContactPage />} />
+                <Route path="Contact" element={<Navigate to="/contact" replace />} />
                 <Route path="faq" element={<FAQPage />} />
+                <Route path="FAQ" element={<Navigate to="/faq" replace />} />
                 <Route path="privacy" element={<PrivacyPage />} />
+                <Route path="Privacy" element={<Navigate to="/privacy" replace />} />
                 <Route path="terms" element={<TermsPage />} />
+                <Route path="Terms" element={<Navigate to="/terms" replace />} />
                 <Route path="help" element={<HelpPage />} />
+                <Route path="Help" element={<Navigate to="/help" replace />} />
                 <Route path="blog" element={<BlogPage />} />
+                <Route path="Blog" element={<Navigate to="/blog" replace />} />
                 <Route path="blog/:slug" element={<BlogPostPage />} />
-                <Route path="dashboard" element={<DashboardLayout />}>
-                  <Route index element={<ProfilePage />} />
-                  <Route path="campaigns" element={<MyCampaignsPage />} />
-                  <Route path="donations" element={<DonationHistoryPage />} />
-                  <Route path="saved" element={<SavedCampaignsPage />} />
-                  <Route path="notifications" element={<NotificationsPage />} />
-                  <Route path="settings" element={<SettingsPage />} />
-                </Route>
-                <Route path="admin" element={<AdminLayout />}>
-                  <Route index element={<AdminDashboardPage />} />
-                  <Route path="campaigns" element={<AdminCampaignsPage />} />
-                  <Route path="users" element={<AdminUsersPage />} />
-                </Route>
               </Route>
             </Routes>
           </BrowserRouter>

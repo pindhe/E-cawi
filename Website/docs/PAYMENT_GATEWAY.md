@@ -1,6 +1,6 @@
-# Caawi Payment Gateway Documentation
+# ilacaawi Payment Gateway Documentation
 
-Production-ready automatic payment system for the Caawi crowdfunding platform.
+Production-ready automatic payment system for the ilacaawi East Africa crowdfunding platform.
 
 ## Architecture
 

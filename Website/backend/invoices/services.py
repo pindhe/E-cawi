@@ -54,7 +54,7 @@ def generate_invoice_pdf(payment) -> 'Invoice':
     styles = getSampleStyleSheet()
     story = []
 
-    story.append(Paragraph('<b>Caawi</b> — Somaliland Crowdfunding', styles['Title']))
+    story.append(Paragraph('<b>ilacaawi</b> — East Africa Crowdfunding', styles['Title']))
     story.append(Paragraph(f'Invoice {invoice.invoice_number}', styles['Heading2']))
     story.append(Spacer(1, 12))
 
@@ -126,7 +126,7 @@ def send_invoice_email_task(invoice_id: str):
         return
 
     email = EmailMessage(
-        subject=f'Your Invoice {invoice.invoice_number} - Caawi',
+        subject=f'Your Invoice {invoice.invoice_number} - ilacaawi',
         body='Thank you for your payment. Your invoice is attached.',
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[invoice.customer_email],

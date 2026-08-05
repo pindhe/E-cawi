@@ -11,7 +11,7 @@ const resources = {
       },
       hero: {
         title: 'Together We Can Change Lives',
-        subtitle: 'Somaliland\'s trusted crowdfunding platform. Support medical, education, emergency, and community causes.',
+        subtitle: 'East Africa\'s trusted crowdfunding platform. Support medical, education, emergency, and community causes.',
         cta: 'Explore Campaigns', create: 'Start Fundraising',
       },
       campaign: {
@@ -41,9 +41,9 @@ const resources = {
       },
       footer: {
         quickLinks: 'Quick Links', newsletter: 'Newsletter', subscribe: 'Subscribe',
-        emailPlaceholder: 'Enter your email', copyright: '© 2026 Caawi. All rights reserved.',
+        emailPlaceholder: 'Enter your email', copyright: '© 2026 ilacaawi. All rights reserved.',
         faq: 'FAQ', privacy: 'Privacy Policy', terms: 'Terms of Service', help: 'Help Center', blog: 'Blog',
-        description: 'Somaliland\'s trusted crowdfunding platform for medical, education, emergency, and community causes.',
+        description: 'East Africa\'s trusted crowdfunding platform for medical, education, emergency, and community causes.',
         followUs: 'Follow Us', newsletterDesc: 'Get updates on new campaigns, success stories, and community impact.',
         subscribeSuccess: 'Subscribed to newsletter!',
         categories: {

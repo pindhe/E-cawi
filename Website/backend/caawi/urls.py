@@ -13,6 +13,7 @@ urlpatterns = [
     path('api/invoices/', include('invoices.urls')),
     path('api/notifications/', include('notifications.urls')),
     path('api/admin/', include('core.urls')),
+    path('api/content/', include('content.urls')),
 ]
 
 if settings.DEBUG:

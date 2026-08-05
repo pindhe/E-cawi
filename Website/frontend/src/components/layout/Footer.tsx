@@ -11,6 +11,8 @@ import {
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Logo from '@/components/ui/Logo'
+import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useAuth } from '@/contexts/AuthContext'
 
 function SocialIcon({ label, children, href }: { label: string; children: React.ReactNode; href: string }) {
   return (
@@ -26,11 +28,25 @@ function SocialIcon({ label, children, href }: { label: string; children: React.
   )
 }
 
-function FooterLink({ to, children }: { to: string; children: React.ReactNode }) {
+function FooterLink({ to, children, onClick }: { to?: string; children: React.ReactNode; onClick?: () => void }) {
+  if (onClick) {
+    return (
+      <li>
+        <button
+          type="button"
+          onClick={onClick}
+          className="group inline-flex items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-primary dark:text-gray-400 dark:hover:text-primary"
+        >
+          <ArrowRightIcon className="h-3 w-3 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+          <span className="transition-transform group-hover:translate-x-0.5">{children}</span>
+        </button>
+      </li>
+    )
+  }
   return (
     <li>
       <Link
-        to={to}
+        to={to!}
         className="group inline-flex items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-primary dark:text-gray-400 dark:hover:text-primary"
       >
         <ArrowRightIcon className="h-3 w-3 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
@@ -89,6 +105,8 @@ const socialLinks = [
 
 export default function Footer() {
   const { t } = useTranslation()
+  const { openCreateModal } = useCreateCampaignModal()
+  const { isAuthenticated } = useAuth()
   const [email, setEmail] = useState('')
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -112,7 +130,7 @@ export default function Footer() {
     { to: '/search?category=education', label: t('footer.categories.education') },
     { to: '/search?category=emergency', label: t('footer.categories.emergency') },
     { to: '/search?verified=true', label: t('footer.categories.verified') },
-    { to: '/campaigns/create', label: t('nav.createCampaign') },
+    ...(isAuthenticated ? [{ label: t('nav.createCampaign'), onClick: openCreateModal }] : []),
   ]
 
   return (
@@ -132,7 +150,7 @@ export default function Footer() {
             <ul className="mb-6 space-y-3 text-sm text-gray-600 dark:text-gray-400">
               <li className="flex items-start gap-3">
                 <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>Hargeisa, Somaliland</span>
+                <span>Hargeisa, East Africa</span>
               </li>
               <li>
                 <a
@@ -181,7 +199,7 @@ export default function Footer() {
             <FooterHeading>{t('nav.campaigns')}</FooterHeading>
             <ul className="space-y-3">
               {campaignLinks.map(link => (
-                <FooterLink key={link.to} to={link.to}>{link.label}</FooterLink>
+                <FooterLink key={link.label} to={link.to} onClick={link.onClick}>{link.label}</FooterLink>
               ))}
             </ul>
           </div>

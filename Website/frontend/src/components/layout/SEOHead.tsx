@@ -19,12 +19,12 @@ function upsertMeta(name: string, content: string, property = false) {
 }
 
 export default function SEOHead({
-  title = 'Caawi - Somaliland Crowdfunding',
-  description = 'Somaliland\'s trusted crowdfunding platform. Support medical, education, emergency, and community causes.',
+  title = 'ilacaawi - East Africa Crowdfunding',
+  description = 'East Africa\'s trusted crowdfunding platform. Support medical, education, emergency, and community causes.',
   image = '/og-image.png',
   url = 'https://caawi.so',
 }: SEOHeadProps) {
-  const fullTitle = title.includes('Caawi') ? title : `${title} | Caawi`
+  const fullTitle = title.includes('ilacaawi') ? title : `${title} | ilacaawi`
 
   useEffect(() => {
     document.title = fullTitle

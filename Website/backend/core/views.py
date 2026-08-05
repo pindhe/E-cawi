@@ -122,7 +122,7 @@ class AdminCampaignListView(generics.ListAPIView):
     permission_classes = [IsAdmin]
     from campaigns.serializers import CampaignListSerializer
     serializer_class = CampaignListSerializer
-    queryset = Campaign.objects.select_related('owner', 'category').all()
+    queryset = Campaign.objects.select_related('owner', 'category').order_by('-created_at')
     filterset_fields = ['status', 'is_verified', 'is_emergency', 'category']
     search_fields = ['title', 'owner__email']
 
@@ -147,7 +147,7 @@ class ExportExcelView(APIView):
             output.read(),
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         )
-        response['Content-Disposition'] = 'attachment; filename=caawi_donations.xlsx'
+        response['Content-Disposition'] = 'attachment; filename=ilacaawi_donations.xlsx'
         return response
 
 
@@ -158,7 +158,7 @@ class ExportPDFView(APIView):
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter)
         styles = getSampleStyleSheet()
-        elements = [Paragraph('Caawi Donations Report', styles['Title'])]
+        elements = [Paragraph('ilacaawi Donations Report', styles['Title'])]
         data = [['Receipt', 'Campaign', 'Amount', 'Date']]
         for d in Donation.objects.filter(status='completed').select_related('campaign')[:100]:
             data.append([
@@ -175,5 +175,5 @@ class ExportPDFView(APIView):
         doc.build(elements)
         buffer.seek(0)
         response = HttpResponse(buffer.read(), content_type='application/pdf')
-        response['Content-Disposition'] = 'attachment; filename=caawi_report.pdf'
+        response['Content-Disposition'] = 'attachment; filename=ilacaawi_report.pdf'
         return response

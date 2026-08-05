@@ -8,7 +8,7 @@ User = get_user_model()
 
 
 class Command(BaseCommand):
-    help = 'Seed Caawi database with sample data'
+    help = 'Seed ilacaawi database with sample data'
 
     def handle(self, *args, **options):
         from campaigns.models import Category, Campaign
@@ -16,12 +16,12 @@ class Command(BaseCommand):
 
         self.stdout.write('Seeding data...')
 
-        admin, _ = User.objects.get_or_create(
+        admin, created = User.objects.get_or_create(
             email='admin@caawi.so',
             defaults={
                 'username': 'admin',
                 'first_name': 'Admin',
-                'last_name': 'Caawi',
+                'last_name': 'ilacaawi',
                 'role': 'admin',
                 'is_staff': True,
                 'is_superuser': True,
@@ -29,11 +29,13 @@ class Command(BaseCommand):
                 'is_verified': True,
             }
         )
-        if _:
-            admin.set_password('admin123')
-            admin.save()
+        admin.set_password('admin123')
+        admin.role = 'admin'
+        admin.is_staff = True
+        admin.is_superuser = True
+        admin.save()
 
-        owner, _ = User.objects.get_or_create(
+        owner, created = User.objects.get_or_create(
             email='owner@caawi.so',
             defaults={
                 'username': 'campaignowner',
@@ -45,9 +47,8 @@ class Command(BaseCommand):
                 'city': 'Hargeisa',
             }
         )
-        if _:
-            owner.set_password('owner123')
-            owner.save()
+        owner.set_password('owner123')
+        owner.save()
 
         categories_data = [
             ('Medical', 'Caafimaad', 'medical', 'HeartIcon'),
@@ -170,3 +171,6 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('Seed data created successfully!'))
         self.stdout.write('Admin: admin@caawi.so / admin123')
         self.stdout.write('Owner: owner@caawi.so / owner123')
+
+        from django.core.management import call_command
+        call_command('seed_content')

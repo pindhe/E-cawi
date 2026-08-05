@@ -5,7 +5,7 @@ from django_filters import rest_framework as filters
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.views import APIView
 from rest_framework.decorators import action
-from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from core.permissions import IsAdmin, IsCampaignOwnerOrReadOnly
@@ -53,7 +53,7 @@ class CampaignViewSet(viewsets.ModelViewSet):
     search_fields = ['title', 'description', 'story', 'location', 'city']
     ordering_fields = ['created_at', 'raised_amount', 'donor_count', 'deadline']
     ordering = ['-created_at']
-    parser_classes = [MultiPartParser, FormParser]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
         qs = Campaign.objects.select_related('category', 'owner').prefetch_related('gallery')
@@ -92,9 +92,14 @@ class CampaignViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated()]
         if self.action in ['update', 'partial_update', 'destroy']:
             return [IsCampaignOwnerOrReadOnly()]
-        if self.action in ['approve', 'reject']:
+        if self.action in ['approve', 'reject', 'set_status']:
             return [IsAdmin()]
         return [permissions.AllowAny()]
+
+    def perform_create(self, serializer):
+        campaign = serializer.save(status=Campaign.Status.PENDING)
+        from notifications.services import notify_admins_new_campaign
+        notify_admins_new_campaign(campaign)
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -157,10 +162,38 @@ class CampaignViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], permission_classes=[IsAdmin])
     def reject(self, request, slug=None):
         campaign = self.get_object()
+        reason = request.data.get('reason', '')
         campaign.status = Campaign.Status.REJECTED
-        campaign.rejection_reason = request.data.get('reason', '')
+        campaign.rejection_reason = reason
         campaign.save()
+        from notifications.services import notify_campaign_rejected
+        notify_campaign_rejected(campaign, reason)
         return Response({'message': 'Campaign rejected.'})
+
+    @action(detail=True, methods=['post'], permission_classes=[IsAdmin], url_path='set-status')
+    def set_status(self, request, slug=None):
+        campaign = self.get_object()
+        status_value = request.data.get('status')
+        valid_statuses = {choice.value for choice in Campaign.Status}
+        if status_value not in valid_statuses:
+            return Response({'detail': 'Invalid status.'}, status=status.HTTP_400_BAD_REQUEST)
+        previous_status = campaign.status
+        campaign.status = status_value
+        if status_value == Campaign.Status.REJECTED:
+            reason = request.data.get('reason', '')
+            campaign.rejection_reason = reason
+        else:
+            campaign.rejection_reason = ''
+        campaign.save()
+        from notifications.services import (
+            notify_campaign_approved,
+            notify_campaign_rejected,
+        )
+        if status_value == Campaign.Status.APPROVED and previous_status != Campaign.Status.APPROVED:
+            notify_campaign_approved(campaign)
+        elif status_value == Campaign.Status.REJECTED and previous_status != Campaign.Status.REJECTED:
+            notify_campaign_rejected(campaign, request.data.get('reason', ''))
+        return Response({'message': 'Status updated.', 'status': campaign.status})
 
     @action(detail=True, methods=['post'], permission_classes=[IsCampaignOwnerOrReadOnly])
     def add_gallery(self, request, slug=None):
@@ -195,6 +228,7 @@ class PublicStatsView(APIView):
             'total_raised': float(aggregates['total_raised'] or 0),
             'total_donors': aggregates['total_donors'] or 0,
             'total_cities': approved.exclude(city='').values('city').distinct().count(),
+            'total_categories': Category.objects.filter(is_active=True).count(),
         })
 
 

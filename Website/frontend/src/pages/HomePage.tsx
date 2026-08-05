@@ -33,29 +33,9 @@ export default function HomePage() {
 
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: getCategories })
 
-  const { data: featured, isLoading: featuredLoading } = useQuery({
-    queryKey: ['campaigns', 'featured'],
-    queryFn: () => getCampaigns({ featured: true, page_size: 6 }),
-  })
-
-  const { data: trending, isLoading: trendingLoading } = useQuery({
-    queryKey: ['campaigns', 'trending'],
-    queryFn: () => getCampaigns({ ordering: '-donor_count', page_size: 6 }),
-  })
-
   const { data: newest, isLoading: newestLoading } = useQuery({
     queryKey: ['campaigns', 'newest'],
     queryFn: () => getCampaigns({ ordering: '-created_at', page_size: 6 }),
-  })
-
-  const { data: verified, isLoading: verifiedLoading } = useQuery({
-    queryKey: ['campaigns', 'verified'],
-    queryFn: () => getCampaigns({ verified: true, page_size: 6 }),
-  })
-
-  const { data: emergency, isLoading: emergencyLoading } = useQuery({
-    queryKey: ['campaigns', 'emergency'],
-    queryFn: () => getCampaigns({ emergency: true, page_size: 6 }),
   })
 
   return (
@@ -68,11 +48,12 @@ export default function HomePage() {
           <h2 className="text-2xl font-bold mb-6">{t('sections.categories')}</h2>
           {categories && <CategoryFilter categories={categories} />}
         </section>
-        <CampaignSection title={t('sections.featured')} campaigns={featured?.results ?? []} isLoading={featuredLoading} viewAll="/search?featured=true" />
-        <CampaignSection title={t('sections.trending')} campaigns={trending?.results ?? []} isLoading={trendingLoading} viewAll="/search?ordering=-donor_count" />
-        <CampaignSection title={t('sections.newest')} campaigns={newest?.results ?? []} isLoading={newestLoading} viewAll="/search?ordering=-created_at" />
-        <CampaignSection title={t('sections.verified')} campaigns={verified?.results ?? []} isLoading={verifiedLoading} viewAll="/search?verified=true" />
-        <CampaignSection title={t('sections.emergency')} campaigns={emergency?.results ?? []} isLoading={emergencyLoading} viewAll="/search?emergency=true" />
+        <CampaignSection
+          title={t('sections.newest')}
+          campaigns={newest?.results ?? []}
+          isLoading={newestLoading}
+          viewAll="/search?ordering=-created_at"
+        />
       </div>
     </>
   )

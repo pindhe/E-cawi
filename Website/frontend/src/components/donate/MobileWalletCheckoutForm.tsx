@@ -42,7 +42,8 @@ interface MobileWalletCheckoutFormProps {
   phone: string
   onPhoneChange: (phone: string) => void
   onValidated: (sessionId: string, maskedPhone: string) => void
-  onContinue: () => void
+  pinModalOpen?: boolean
+  onOpenPin?: () => void
   sessionReady: boolean
 }
 
@@ -53,7 +54,8 @@ export default function MobileWalletCheckoutForm({
   phone,
   onPhoneChange,
   onValidated,
-  onContinue,
+  pinModalOpen = false,
+  onOpenPin,
   sessionReady,
 }: MobileWalletCheckoutFormProps) {
   const cfg = WALLET_CONFIG[provider]
@@ -163,6 +165,13 @@ export default function MobileWalletCheckoutForm({
             <p className="mt-2 text-xs text-gray-500">
               Enter your registered {cfg.label} number starting with 63
             </p>
+            {import.meta.env.DEV && (
+              <p className="mt-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                Demo: number <span className="font-mono font-semibold">6249555</span>
+                {' · '}PIN <span className="font-mono font-semibold">0000</span>
+                {' · '}code <span className="font-mono font-semibold">000000</span>
+              </p>
+            )}
           </div>
 
           {status === 'checking' && (
@@ -173,35 +182,50 @@ export default function MobileWalletCheckoutForm({
           )}
 
           {status === 'valid' && (
-            <div className={cn(
-              'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium',
-              provider === 'zaad'
-                ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/30 dark:text-green-400'
-                : 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/30 dark:text-orange-400',
-            )}>
-              <CheckCircleIcon className="h-5 w-5 shrink-0" />
-              <span>{maskedPhone || message}</span>
-            </div>
+            <>
+              <div className={cn(
+                'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium',
+                provider === 'zaad'
+                  ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/30 dark:text-green-400'
+                  : 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/30 dark:text-orange-400',
+              )}>
+                <CheckCircleIcon className="h-5 w-5 shrink-0" />
+                <span>{maskedPhone || message}</span>
+              </div>
+
+              {sessionReady && pinModalOpen ? (
+                <p className="flex items-center justify-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+                  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-current" />
+                  PIN entry open — complete payment in the popup
+                </p>
+              ) : sessionReady ? (
+                <div className="space-y-2">
+                  <Button
+                    size="lg"
+                    fullWidth
+                    className={cfg.btn}
+                    onClick={onOpenPin}
+                  >
+                    Enter PIN →
+                  </Button>
+                  <p className="text-center text-xs text-gray-500">
+                    Edit your number above if needed, then continue to PIN
+                  </p>
+                </div>
+              ) : null}
+            </>
           )}
 
           {status === 'invalid' && (
             <p className="text-sm font-medium text-red-500">{message}</p>
           )}
-
-          <Button
-            size="lg"
-            fullWidth
-            className={cfg.btn}
-            disabled={status !== 'valid' || !sessionReady}
-            onClick={onContinue}
-          >
-            Continue to PIN
-          </Button>
         </div>
       </div>
 
       <p className="text-center text-xs text-gray-400">
-        You will enter your {cfg.label} PIN on the next screen to authorize payment
+        {status === 'valid'
+          ? 'PIN verification opens automatically when your number is verified'
+          : `Enter your ${cfg.label} number — PIN screen opens after verification`}
       </p>
     </div>
   )

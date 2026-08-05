@@ -25,7 +25,10 @@ export interface UserPublic {
   full_name: string
   avatar?: string
   city?: string
+  bio?: string
   is_verified: boolean
+  created_at?: string
+  campaign_count?: number
 }
 
 export interface Category {
@@ -184,6 +187,86 @@ export interface PublicStats {
   total_raised: number
   total_donors: number
   total_cities: number
+  total_categories: number
+}
+
+export interface SiteSettings {
+  support_email: string
+  support_phone: string
+  office_address: string
+  office_label: string
+  support_hours_weekdays: string
+  support_hours_friday: string
+  response_time: string
+  privacy_updated: string | null
+  terms_updated: string | null
+  about_mission: string
+  about_tagline: string
+  facebook_url: string
+  twitter_url: string
+  instagram_url: string
+  telegram_url: string
+  inquiry_types: string[]
+}
+
+export interface FAQItem {
+  id: string
+  question: string
+  answer: string
+}
+
+export interface FAQCategory {
+  id: string
+  title: string
+  items: FAQItem[]
+}
+
+export interface HelpArticleSummary {
+  slug: string
+  title: string
+  summary: string
+  tag: string
+  icon: string
+  link_href: string
+  link_action: string
+}
+
+export interface HelpArticle extends HelpArticleSummary {
+  body: string
+}
+
+export interface BlogPostSummary {
+  slug: string
+  title: string
+  excerpt: string
+  category: string
+  cover_image: string
+  featured: boolean
+  published_at: string
+  read_time: string
+}
+
+export interface BlogPostDetail extends BlogPostSummary {
+  content_paragraphs: string[]
+}
+
+export interface LegalSection {
+  id: string
+  title: string
+  content: string
+}
+
+export interface LegalPage {
+  page: string
+  last_updated: string | null
+  sections: LegalSection[]
+}
+
+export interface ContactFormData {
+  name: string
+  email: string
+  subject: string
+  message: string
 }
 
 export interface DonateData {
@@ -228,6 +311,25 @@ export interface DashboardStats {
   total_donations: number
   total_raised: number
   total_reports: number
+  today_revenue?: number
+  monthly_revenue?: number
+  yearly_revenue?: number
+  pending_payments?: number
+  completed_payments?: number
+  total_refunds?: number
+  total_orders?: number
   recent_campaigns?: Campaign[]
+  recent_payments?: Array<{
+    id: string
+    reference: string
+    provider: string
+    provider_display?: string
+    amount: number
+    status: string
+    status_display?: string
+    email?: string
+    created_at: string
+  }>
   monthly_donations?: Array<{ month: string; total: number; count: number }>
+  payment_methods?: Array<{ provider: string; total: number; count: number }>
 }

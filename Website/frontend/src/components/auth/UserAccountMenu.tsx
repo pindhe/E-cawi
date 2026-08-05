@@ -5,13 +5,12 @@ import {
   ArrowRightOnRectangleIcon,
   ChevronDownIcon,
   Cog6ToothIcon,
+  MegaphoneIcon,
   ShieldCheckIcon,
-  Squares2X2Icon,
-  UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { getRoleDashboardPath, isAdminUser } from '@/lib/authUtils'
+import { isAdminUser } from '@/lib/authUtils'
 import { cn } from '@/lib/utils'
 
 interface UserAccountMenuProps {
@@ -30,18 +29,16 @@ export default function UserAccountMenu({ variant = 'header', onNavigate }: User
     ? user.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
     : user.first_name?.[0]?.toUpperCase() ?? 'U'
 
-  const dashboardPath = getRoleDashboardPath(user)
   const admin = isAdminUser(user)
 
   const menuItems = admin
     ? [
         { to: '/admin', label: t('nav.admin'), icon: ShieldCheckIcon },
-        { to: '/dashboard/settings', label: t('dashboard.settings'), icon: Cog6ToothIcon },
+        { to: '/settings', label: t('dashboard.settings'), icon: Cog6ToothIcon },
       ]
     : [
-        { to: dashboardPath, label: t('nav.dashboard'), icon: Squares2X2Icon },
-        { to: '/dashboard', label: t('dashboard.profile'), icon: UserCircleIcon },
-        { to: '/dashboard/settings', label: t('dashboard.settings'), icon: Cog6ToothIcon },
+        { to: '/my-campaigns', label: t('dashboard.myCampaigns'), icon: MegaphoneIcon },
+        { to: '/settings', label: t('dashboard.settings'), icon: Cog6ToothIcon },
       ]
 
   const close = () => {

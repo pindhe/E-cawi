@@ -30,6 +30,7 @@ class UserPublicSerializer(serializers.ModelSerializer):
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
     password_confirm = serializers.CharField(write_only=True)
+    username = serializers.CharField(required=False, allow_blank=True)
 
     class Meta:
         model = User
@@ -42,6 +43,14 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data.pop('password_confirm')
+        if not validated_data.get('username'):
+            base = validated_data['email'].split('@')[0].replace('.', '_')[:30]
+            username = base
+            counter = 1
+            while User.objects.filter(username=username).exists():
+                username = f'{base}{counter}'
+                counter += 1
+            validated_data['username'] = username
         user = User.objects.create_user(**validated_data)
         return user
 

@@ -12,13 +12,14 @@ import GoogleLoginButton from '@/components/auth/GoogleLoginButton'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
-import { getRoleDashboardPath } from '@/lib/authUtils'
+import { getPostLoginPath } from '@/lib/authUtils'
+import { getErrorMessage } from '@/lib/api'
 import type { RegisterData } from '@/types'
 const schema = z.object({
   email: z.string().email('Invalid email'),
   first_name: z.string().min(1, 'First name required'),
   last_name: z.string().min(1, 'Last name required'),
-  password: z.string().min(6, 'Minimum 6 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
   password_confirm: z.string(),
 }).refine(d => d.password === d.password_confirm, { message: 'Passwords do not match', path: ['password_confirm'] })
 
@@ -34,7 +35,7 @@ export default function RegisterPage() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
-      navigate(getRoleDashboardPath(user), { replace: true })
+      navigate(getPostLoginPath(user), { replace: true })
     }
   }, [isLoading, isAuthenticated, user, navigate])
 
@@ -42,16 +43,16 @@ export default function RegisterPage() {
     try {
       const newUser = await signup(data)
       toast.success('Account created!')
-      navigate(getRoleDashboardPath(newUser), { replace: true })
-    } catch {
-      toast.error('Registration failed')
+      navigate(getPostLoginPath(newUser), { replace: true })
+    } catch (err) {
+      toast.error(getErrorMessage(err) || 'Registration failed')
     }
   }
 
   return (
     <>
       <SEOHead title="Register" />
-      <AuthLayout title={t('auth.register')} subtitle="Join Caawi and start making a difference" variant="register">
+      <AuthLayout title={t('auth.register')} subtitle="Join ilacaawi and start making a difference" variant="register">
         <GoogleLoginButton />
 
         <AuthDivider />

@@ -13,7 +13,8 @@ from payments.services.sms_service import send_sms
 
 SESSION_TTL = 600  # 10 minutes
 PHONE_PATTERN = re.compile(r'^63[0-9]{7,8}$')
-SANDBOX_PIN = '1234'
+SANDBOX_PIN = '0000'
+SANDBOX_OTP = '000000'
 
 
 def normalize_phone(phone: str) -> str:
@@ -39,7 +40,7 @@ def validate_wallet_number(provider: str, phone: str) -> dict:
         return {'valid': False, 'message': 'Number is too short'}
 
     if not PHONE_PATTERN.match(normalized):
-        return {'valid': False, 'message': 'Invalid number. Use Somaliland format e.g. 63 456 7890'}
+        return {'valid': False, 'message': 'Invalid number. Use East Africa format e.g. 63 456 7890'}
 
     if settings.PAYMENT_SANDBOX_MODE:
         # Sandbox: reject numbers ending in 0 as "not registered"
@@ -90,14 +91,14 @@ def verify_wallet_pin(session_id: str, pin: str) -> dict:
         cache.set(session_key(session_id), session, SESSION_TTL)
         return {'valid': False, 'message': 'Incorrect PIN. Please try again.'}
 
-    otp = f'{random.randint(100000, 999999)}'
+    otp = SANDBOX_OTP if settings.PAYMENT_SANDBOX_MODE else f'{random.randint(100000, 999999)}'
     session['pin_verified'] = True
     session['otp'] = otp
     cache.set(session_key(session_id), session, SESSION_TTL)
 
     provider = session['provider']
     phone = session['phone']
-    send_sms(phone, f'Caawi: Your {provider.upper()} verification code is {otp}. Valid for 10 minutes.')
+    send_sms(phone, f'ilacaawi: Your {provider.upper()} verification code is {otp}. Valid for 10 minutes.')
 
     result = {
         'valid': True,
@@ -118,13 +119,13 @@ def resend_wallet_otp(session_id: str) -> dict:
     if not session.get('pin_verified'):
         return {'valid': False, 'message': 'Verify PIN first.'}
 
-    otp = f'{random.randint(100000, 999999)}'
+    otp = SANDBOX_OTP if settings.PAYMENT_SANDBOX_MODE else f'{random.randint(100000, 999999)}'
     session['otp'] = otp
     cache.set(session_key(session_id), session, SESSION_TTL)
 
     phone = session['phone']
     provider = session['provider']
-    send_sms(phone, f'Caawi: Your {provider.upper()} verification code is {otp}. Valid for 10 minutes.')
+    send_sms(phone, f'ilacaawi: Your {provider.upper()} verification code is {otp}. Valid for 10 minutes.')
 
     result = {
         'valid': True,

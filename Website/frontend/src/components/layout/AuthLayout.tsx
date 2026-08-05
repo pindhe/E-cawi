@@ -18,7 +18,7 @@ const authSlides = COMMUNITY_BG_SLIDES
 
 export default function AuthLayout({ children, title, subtitle, variant = 'login' }: AuthLayoutProps) {
   const [slideIndex, setSlideIndex] = useState(0)
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated } = useAuth()
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -64,7 +64,7 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
 
             <span className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-              {variant === 'register' ? 'Join the Caawi community' : 'Welcome back to Caawi'}
+              {variant === 'register' ? 'Join the ilacaawi community' : 'Welcome back to ilacaawi'}
             </span>
 
             <h2 className="mt-8 text-4xl font-bold leading-tight xl:text-5xl">
@@ -72,7 +72,7 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
             </h2>
 
             <p className="mt-5 text-lg text-white/85">
-              Somaliland&apos;s trusted crowdfunding platform.
+              East Africa&apos;s trusted crowdfunding platform.
             </p>
 
             <div className="mt-10 flex gap-1.5">
@@ -85,7 +85,7 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
             </div>
           </motion.div>
 
-          <p className="absolute bottom-8 text-sm text-white/50">© 2026 Caawi · Somaliland</p>
+          <p className="absolute bottom-8 text-sm text-white/50">© 2026 ilacaawi · East Africa</p>
         </div>
       </div>
 

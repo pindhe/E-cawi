@@ -8,7 +8,8 @@ import {
   CheckCircleIcon,
   ArrowPathIcon,
 } from '@heroicons/react/24/outline'
-import CodeInput from '@/components/donate/CodeInput'
+import CodeInput, { type CodeInputHandle } from '@/components/donate/CodeInput'
+import Button from '@/components/ui/Button'
 import {
   verifyWalletPin,
   verifyWalletOtpAndPay,
@@ -64,9 +65,12 @@ export default function MobileWalletModal({
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [countdown, setCountdown] = useState(0)
+  const [devOtp, setDevOtp] = useState('')
+  const [pinShakeTrigger, setPinShakeTrigger] = useState(0)
 
   const pinSubmittedRef = useRef(false)
   const otpSubmittedRef = useRef(false)
+  const pinInputRef = useRef<CodeInputHandle>(null)
 
   useEffect(() => {
     if (open) {
@@ -75,6 +79,8 @@ export default function MobileWalletModal({
       setOtp('')
       setError('')
       setCountdown(0)
+      setDevOtp('')
+      setPinShakeTrigger(0)
       pinSubmittedRef.current = false
       otpSubmittedRef.current = false
     }
@@ -94,13 +100,13 @@ export default function MobileWalletModal({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin])
 
-  useEffect(() => {
-    if (otp.length === 6 && !otpSubmittedRef.current && !loading && step === 'otp') {
-      otpSubmittedRef.current = true
-      handleOtpSubmit(otp)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [otp])
+  const resetPinAfterError = (message: string) => {
+    setError(message)
+    setPin('')
+    pinSubmittedRef.current = false
+    setPinShakeTrigger(t => t + 1)
+    requestAnimationFrame(() => pinInputRef.current?.focusFirst())
+  }
 
   const handlePinSubmit = async (pinValue: string) => {
     setLoading(true)
@@ -110,17 +116,14 @@ export default function MobileWalletModal({
       if (result.valid) {
         setStep('otp')
         setOtp('')
+        setDevOtp(result.dev_otp ?? '')
         setCountdown(60)
         otpSubmittedRef.current = false
       } else {
-        setError(result.message)
-        setPin('')
-        pinSubmittedRef.current = false
+        resetPinAfterError(result.message || 'Incorrect PIN. Please try again.')
       }
     } catch {
-      setError('Incorrect PIN. Please try again.')
-      setPin('')
-      pinSubmittedRef.current = false
+      resetPinAfterError('Incorrect PIN. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -163,6 +166,7 @@ export default function MobileWalletModal({
       if (result.valid) {
         setCountdown(60)
         setOtp('')
+        setDevOtp(result.dev_otp ?? devOtp)
         otpSubmittedRef.current = false
       } else {
         setError(result.message)
@@ -216,7 +220,8 @@ export default function MobileWalletModal({
               onClick={onClose}
               disabled={loading || step === 'success'}
               className="absolute right-3 top-3 rounded-full p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white disabled:opacity-40"
-              aria-label="Close"
+              aria-label="Back to phone number"
+              title="Back to phone number"
             >
               <XMarkIcon className="h-5 w-5" />
             </button>
@@ -233,13 +238,11 @@ export default function MobileWalletModal({
 
           {/* Body */}
           <div className="relative px-6 py-8">
-            {loading && (
+            {loading && step === 'otp' && (
               <div className="absolute inset-0 z-10 flex items-center justify-center rounded-b-3xl bg-white/80 backdrop-blur-sm dark:bg-gray-900/80">
                 <div className="flex flex-col items-center gap-2">
                   <ArrowPathIcon className={cn('h-8 w-8 animate-spin', cfg.accent)} />
-                  <p className="text-sm text-gray-500">
-                    {step === 'pin' ? 'Verifying PIN...' : step === 'otp' ? 'Processing payment...' : 'Done'}
-                  </p>
+                  <p className="text-sm text-gray-500">Processing payment...</p>
                 </div>
               </div>
             )}
@@ -259,21 +262,35 @@ export default function MobileWalletModal({
                 <div className={cn(
                   'mx-auto max-w-xs rounded-2xl border-2 bg-gray-50/80 px-4 py-6 dark:bg-gray-800/50',
                   provider === 'zaad' ? 'border-green-100 dark:border-green-900/40' : 'border-orange-100 dark:border-orange-900/40',
+                  loading && 'opacity-90',
                 )}>
                   <CodeInput
+                    ref={pinInputRef}
                     length={4}
                     value={pin}
-                    onChange={setPin}
-                    masked
+                    onChange={next => {
+                      setPin(next)
+                      if (error) setError('')
+                    }}
                     error={!!error}
                     disabled={loading}
                     autoFocus
                     variant={cfg.variant}
+                    shakeTrigger={pinShakeTrigger}
                   />
                 </div>
 
-                {error && (
-                  <p className="text-center text-sm font-medium text-red-500">{error}</p>
+                {loading && (
+                  <p className="flex items-center justify-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+                    <ArrowPathIcon className={cn('h-4 w-4 animate-spin', cfg.accent)} />
+                    Verifying PIN...
+                  </p>
+                )}
+
+                {error && !loading && (
+                  <p className="text-center text-sm font-medium text-red-500" role="alert">
+                    {error}
+                  </p>
                 )}
               </div>
             )}
@@ -309,6 +326,27 @@ export default function MobileWalletModal({
                 {error && (
                   <p className="text-center text-sm font-medium text-red-500">{error}</p>
                 )}
+
+                {import.meta.env.DEV && devOtp && (
+                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                    Demo code: <span className="font-mono font-bold">{devOtp}</span>
+                  </p>
+                )}
+
+                <Button
+                  size="lg"
+                  fullWidth
+                  className={provider === 'zaad' ? '!bg-green-600 hover:!bg-green-700' : '!bg-orange-500 hover:!bg-orange-600'}
+                  onClick={() => {
+                    if (otpSubmittedRef.current || loading || otp.length !== 6) return
+                    otpSubmittedRef.current = true
+                    handleOtpSubmit(otp)
+                  }}
+                  disabled={otp.length !== 6 || loading}
+                  isLoading={loading && step === 'otp'}
+                >
+                  Pay {formatCurrency(checkoutData.amount)}
+                </Button>
 
                 <div className="flex items-center justify-between text-xs text-gray-500">
                   <button
@@ -352,7 +390,7 @@ export default function MobileWalletModal({
             <div className="border-t border-gray-100 px-6 py-3 dark:border-gray-800">
               <p className="flex items-center justify-center gap-1.5 text-xs text-gray-400">
                 <ShieldCheckIcon className="h-3.5 w-3.5" />
-                Secured by {cfg.label} & Caawi
+                Secured by {cfg.label} & ilacaawi
               </p>
             </div>
           )}

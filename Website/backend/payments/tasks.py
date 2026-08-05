@@ -89,7 +89,7 @@ def send_payment_success_email(payment_id: str):
         campaign_title = payment.donation.campaign.title
 
     send_mail(
-        subject='Payment Successful - Caawi',
+        subject='Payment Successful - ilacaawi',
         message=(
             f'Thank you! Your payment of ${payment.amount} was successful.\n'
             f'Reference: {payment.reference}\n'
@@ -115,7 +115,7 @@ def send_payment_failed_email(payment_id: str, reason: str = ''):
         return
 
     send_mail(
-        subject='Payment Failed - Caawi',
+        subject='Payment Failed - ilacaawi',
         message=f'Your payment (ref: {payment.reference}) could not be completed. {reason}',
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[email],
@@ -134,7 +134,7 @@ def send_refund_email(payment_id: str):
     if not email:
         return
     send_mail(
-        subject='Refund Completed - Caawi',
+        subject='Refund Completed - ilacaawi',
         message=f'Your refund for payment {payment.reference} has been processed.',
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[email],
@@ -153,7 +153,7 @@ def send_payment_success_sms(payment_id: str):
     if payment.phone_number:
         send_sms(
             payment.phone_number,
-            f'Caawi: Payment of ${payment.amount} successful. Ref: {payment.reference}',
+            f'ilacaawi: Payment of ${payment.amount} successful. Ref: {payment.reference}',
         )
 
 
@@ -166,7 +166,7 @@ def send_payment_failed_sms(payment_id: str):
     except Payment.DoesNotExist:
         return
     if payment.phone_number:
-        send_sms(payment.phone_number, f'Caawi: Payment failed. Ref: {payment.reference}')
+        send_sms(payment.phone_number, f'ilacaawi: Payment failed. Ref: {payment.reference}')
 
 
 @shared_task(bind=True, max_retries=5, default_retry_delay=120)

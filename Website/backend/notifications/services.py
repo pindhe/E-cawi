@@ -13,6 +13,33 @@ def notify_campaign_approved(campaign):
     )
 
 
+def notify_campaign_rejected(campaign, reason=''):
+    message = f'Your campaign "{campaign.title}" was not approved.'
+    if reason:
+        message += f' Reason: {reason}'
+    Notification.objects.create(
+        user=campaign.owner,
+        type=Notification.Type.CAMPAIGN_REJECTED,
+        title='Campaign Not Approved',
+        message=message,
+        link='/my-campaigns',
+    )
+
+
+def notify_admins_new_campaign(campaign):
+    from django.contrib.auth import get_user_model
+
+    User = get_user_model()
+    for admin in User.objects.filter(role='admin', is_active=True):
+        Notification.objects.create(
+            user=admin,
+            type=Notification.Type.GENERAL,
+            title='New Campaign Submitted',
+            message=f'"{campaign.title}" by {campaign.owner.full_name} is waiting for admin approval.',
+            link='/admin/campaigns',
+        )
+
+
 def notify_donation_received(donation):
     Notification.objects.create(
         user=donation.campaign.owner,
@@ -39,5 +66,5 @@ def notify_campaign_closed(campaign):
         type=Notification.Type.CAMPAIGN_CLOSED,
         title='Campaign Closed',
         message=f'Your campaign "{campaign.title}" has been closed.',
-        link=f'/dashboard/campaigns',
+        link='/my-campaigns',
     )

@@ -22,6 +22,23 @@ export async function deleteCampaign(slug: string): Promise<void> {
   await api.delete(`/campaigns/${slug}/`)
 }
 
+export interface UpdateCampaignPayload {
+  title?: string
+  category?: number
+  goal_amount?: number
+  deadline?: string
+  location?: string
+  city?: string
+  description?: string
+  story?: string
+  is_emergency?: boolean
+}
+
+export async function updateCampaign(slug: string, payload: UpdateCampaignPayload): Promise<Campaign> {
+  const { data } = await api.patch<Campaign>(`/campaigns/${slug}/`, payload)
+  return data
+}
+
 export async function getCategories(): Promise<Category[]> {
   const { data } = await api.get<Category[]>('/campaigns/categories/')
   return data
@@ -69,5 +86,17 @@ export async function approveCampaign(slug: string): Promise<{ message: string }
 
 export async function rejectCampaign(slug: string, reason?: string): Promise<{ message: string }> {
   const { data } = await api.post<{ message: string }>(`/campaigns/${slug}/reject/`, { reason })
+  return data
+}
+
+export async function updateCampaignStatus(
+  slug: string,
+  status: Campaign['status'],
+  reason?: string,
+): Promise<{ message: string; status: Campaign['status'] }> {
+  const { data } = await api.post<{ message: string; status: Campaign['status'] }>(
+    `/campaigns/${slug}/set-status/`,
+    { status, reason },
+  )
   return data
 }

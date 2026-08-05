@@ -4,18 +4,19 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Bars3Icon, XMarkIcon, SunIcon, MoonIcon, BellIcon,
   ArrowRightOnRectangleIcon,
-  UserPlusIcon, Squares2X2Icon, PlusIcon,
+  UserPlusIcon,
   ShieldCheckIcon, HomeIcon, InformationCircleIcon, MegaphoneIcon,
-  EnvelopeIcon,
+  EnvelopeIcon, Cog6ToothIcon,
 } from '@heroicons/react/24/outline'
 import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getUnreadCount } from '@/services/notificationService'
 import { cn } from '@/lib/utils'
 import Logo from '@/components/ui/Logo'
 import UserAccountMenu from '@/components/auth/UserAccountMenu'
-import { getRoleDashboardPath, isAdminUser } from '@/lib/authUtils'
+import { isAdminUser } from '@/lib/authUtils'
 
 function NavLink({
   to,
@@ -87,11 +88,13 @@ export default function Header() {
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [unread, setUnread] = useState(0)
 
-  useEffect(() => {
-    if (isAuthenticated) getUnreadCount().then(setUnread).catch(() => {})
-  }, [isAuthenticated])
+  const { data: unread = 0 } = useQuery({
+    queryKey: ['notifications-unread'],
+    queryFn: getUnreadCount,
+    enabled: isAuthenticated,
+    staleTime: 30000,
+  })
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -115,7 +118,6 @@ export default function Header() {
     { to: '/contact', label: t('nav.contact'), icon: EnvelopeIcon, match: (p: string) => p === '/contact' },
   ]
 
-  const dashboardPath = getRoleDashboardPath(user)
   const admin = isAdminUser(user)
 
   return (
@@ -153,7 +155,7 @@ export default function Header() {
                 </IconBtn>
                 {isAuthenticated && (
                   <Link
-                    to="/dashboard/notifications"
+                    to="/notifications"
                     aria-label="Notifications"
                     className="relative p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary transition-colors"
                   >
@@ -169,15 +171,6 @@ export default function Header() {
 
               {isAuthenticated ? (
                 <div className="hidden md:flex items-center gap-2">
-                  {!admin && (
-                    <Link
-                      to="/campaigns/create"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30"
-                    >
-                      <PlusIcon className="w-4 h-4" />
-                      {t('nav.createCampaign')}
-                    </Link>
-                  )}
                   <UserAccountMenu />
                 </div>
               ) : (
@@ -258,19 +251,23 @@ export default function Header() {
                 </div>
                 {isAuthenticated ? (
                   <>
-                    {!admin && (
-                      <Link
-                        to="/campaigns/create"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary text-white font-semibold"
-                      >
-                        <PlusIcon className="w-5 h-5" /> {t('nav.createCampaign')}
+                    {admin ? (
+                      <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <ShieldCheckIcon className="w-5 h-5 text-gray-400" />
+                        {t('nav.admin')}
                       </Link>
+                    ) : (
+                      <>
+                        <Link to="/my-campaigns" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
+                          <MegaphoneIcon className="w-5 h-5 text-gray-400" />
+                          {t('dashboard.myCampaigns')}
+                        </Link>
+                        <Link to="/settings" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
+                          <Cog6ToothIcon className="w-5 h-5 text-gray-400" />
+                          {t('dashboard.settings')}
+                        </Link>
+                      </>
                     )}
-                    <Link to={dashboardPath} onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
-                      {admin ? <ShieldCheckIcon className="w-5 h-5 text-gray-400" /> : <Squares2X2Icon className="w-5 h-5 text-gray-400" />}
-                      {admin ? t('nav.admin') : t('nav.dashboard')}
-                    </Link>
                     <button type="button" onClick={() => { logout(); setMobileOpen(false) }} className="flex w-full items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">
                       <ArrowRightOnRectangleIcon className="w-5 h-5" /> {t('nav.logout')}
                     </button>

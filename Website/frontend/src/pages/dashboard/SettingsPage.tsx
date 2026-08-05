@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import toast from 'react-hot-toast'
+import SEOHead from '@/components/layout/SEOHead'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -88,7 +89,10 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <SEOHead title="Settings" />
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <h1 className="text-3xl font-bold mb-2">Settings</h1>
+      <p className="text-gray-600 dark:text-gray-400 mb-8">Update your profile and account preferences.</p>
       <Card>
         <h2 className="font-semibold mb-4">Profile Settings</h2>
         <form onSubmit={profileForm.handleSubmit(onSaveProfile)} className="space-y-4">
@@ -117,6 +121,7 @@ export default function SettingsPage() {
           <Button type="submit" variant="secondary" isLoading={passwordForm.formState.isSubmitting}>Change Password</Button>
         </form>
       </Card>
+      </div>
     </div>
   )
 }

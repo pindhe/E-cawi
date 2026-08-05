@@ -1,5 +1,5 @@
 """
-Django settings for Caawi crowdfunding platform.
+Django settings for ilacaawi East Africa crowdfunding platform.
 """
 import os
 from datetime import timedelta
@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'payments',
     'invoices',
     'subscriptions',
+    'content',
 ]
 
 MIDDLEWARE = [
@@ -146,7 +147,7 @@ EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Caawi <noreply@caawi.so>')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ilacaawi <noreply@caawi.so>')
 
 # Security
 SECURE_BROWSER_XSS_FILTER = True
@@ -214,5 +215,5 @@ SMS_API_URL = config('SMS_API_URL', default='')
 SMS_API_KEY = config('SMS_API_KEY', default='')
 
 # Company info for invoices
-COMPANY_NAME = config('COMPANY_NAME', default='Caawi')
+COMPANY_NAME = config('COMPANY_NAME', default='ilacaawi')
 COMPANY_EMAIL = config('COMPANY_EMAIL', default='noreply@caawi.so')

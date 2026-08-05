@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar from '@/components/campaigns/SearchBar'
 import Button from '@/components/ui/Button'
+import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useAuth } from '@/contexts/AuthContext'
 import { getCampaigns, getPublicStats } from '@/services/campaignService'
 import { formatCompactStat } from '@/lib/utils'
 import { COMMUNITY_BG_SLIDES } from '@/assets/communityImages'
@@ -12,6 +14,8 @@ import type { Campaign } from '@/types'
 
 export default function HeroSection() {
   const { t } = useTranslation()
+  const { openCreateModal } = useCreateCampaignModal()
+  const { isAuthenticated } = useAuth()
   const [activeIndex, setActiveIndex] = useState(0)
 
   const { data: featuredCampaign } = useQuery({
@@ -110,7 +114,7 @@ export default function HeroSection() {
           className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/90 backdrop-blur-md"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
-          Somaliland&apos;s #1 Crowdfunding Platform
+          East Africa&apos;s #1 Crowdfunding Platform
         </motion.div>
 
         <motion.h1
@@ -149,11 +153,11 @@ export default function HeroSection() {
           <Link to="/search">
             <Button size="lg" className="min-w-[180px]">{t('hero.cta')}</Button>
           </Link>
-          <Link to="/campaigns/create">
-            <Button size="lg" variant="outline" className="min-w-[180px] !border-white !text-white hover:!bg-white hover:!text-primary">
+          {isAuthenticated && (
+            <Button size="lg" variant="outline" className="min-w-[180px] !border-white !text-white hover:!bg-white hover:!text-primary" onClick={openCreateModal}>
               {t('hero.create')}
             </Button>
-          </Link>
+          )}
         </motion.div>
 
         <motion.div

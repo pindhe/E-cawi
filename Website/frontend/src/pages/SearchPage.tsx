@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
@@ -16,6 +16,8 @@ import Button from '@/components/ui/Button'
 import Pagination from '@/components/ui/Pagination'
 import { getCampaigns, getCategories } from '@/services/campaignService'
 import { cn, getCategoryColor } from '@/lib/utils'
+import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useAuth } from '@/contexts/AuthContext'
 import { COMMUNITY_BG_PRIMARY } from '@/assets/communityImages'
 import type { CampaignFilters, Category } from '@/types'
 
@@ -201,6 +203,8 @@ function SidebarFilters({
 
 export default function SearchPage() {
   const { t } = useTranslation()
+  const { openCreateModal } = useCreateCampaignModal()
+  const { isAuthenticated } = useAuth()
   const [params, setParams] = useSearchParams()
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
@@ -266,7 +270,7 @@ export default function SearchPage() {
     <>
       <SEOHead
         title="Browse Campaigns"
-        description="Search and filter crowdfunding campaigns across Somaliland — medical, education, emergency, and more."
+        description="Search and filter crowdfunding campaigns across East Africa — medical, education, emergency, and more."
       />
 
       {/* Hero */}
@@ -285,7 +289,7 @@ export default function SearchPage() {
               {t('nav.campaigns')}
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">
-              Discover verified campaigns across Somaliland. Filter by category, city, or cause type.
+              Discover verified campaigns across East Africa. Filter by category, city, or cause type.
             </p>
             <div className="mt-8 max-w-2xl [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900">
               <SearchBar defaultValue={q} syncUrl />
@@ -439,9 +443,9 @@ export default function SearchPage() {
                 emptyAction={
                   <div className="flex flex-wrap justify-center gap-3">
                     <Button variant="outline" onClick={clearFilters}>Clear Filters</Button>
-                    <Link to="/campaigns/create">
-                      <Button>Start a Campaign</Button>
-                    </Link>
+                    {isAuthenticated && (
+                      <Button onClick={openCreateModal}>Start a Campaign</Button>
+                    )}
                   </div>
                 }
               />
@@ -509,9 +513,9 @@ export default function SearchPage() {
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
               Start your own campaign or check back soon — new causes are added every week.
             </p>
-            <Link to="/campaigns/create" className="mt-4 inline-block">
-              <Button>Start a Campaign</Button>
-            </Link>
+            {isAuthenticated && (
+              <Button className="mt-4" onClick={openCreateModal}>Start a Campaign</Button>
+            )}
           </div>
         </div>
       )}

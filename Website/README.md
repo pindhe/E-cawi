@@ -1,6 +1,6 @@
-# Caawi - Somaliland Crowdfunding Platform
+# ilacaawi East Africa - Crowdfunding Platform
 
-Caawi is a production-ready crowdfunding platform built for Somaliland, enabling people to raise funds for medical, education, emergency, family, mosque, business, orphan, and community causes.
+ilacaawi is a production-ready crowdfunding platform built for East Africa, enabling people to raise funds for medical, education, emergency, family, mosque, business, orphan, and community causes.
 
 ## Tech Stack
 
@@ -110,4 +110,4 @@ Website/
 
 ## License
 
-MIT License - Built for Somaliland
+MIT License - Built for East Africa

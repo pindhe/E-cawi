@@ -1,6 +1,6 @@
-# Caawi
+# ilacaawi East Africa
 
-Somaliland crowdfunding platform — all project code lives in the **`Website/`** folder.
+East Africa crowdfunding platform — all project code lives in the **`Website/`** folder.
 
 ## Quick Start
 

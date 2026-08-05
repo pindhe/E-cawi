@@ -1,3 +1,9 @@
+import {
+  CATEGORY_HERO_IMAGES,
+  COMMUNITY_BG_PRIMARY,
+  DEFAULT_CAMPAIGN_HERO,
+} from '@/assets/communityImages'
+
 type ClassValue = string | number | boolean | undefined | null | ClassValue[]
 
 
@@ -47,21 +53,19 @@ export function formatDate(date: string | Date, locale = 'en-US', options?: Intl
 
 
 export function formatRelativeTime(date: string | Date): string {
+  const diffMs = Date.now() - new Date(date).getTime()
+  const diffMins = Math.floor(diffMs / 60000)
+  const diffHours = Math.floor(diffMs / 3600000)
+  const diffDays = Math.floor(diffMs / 86400000)
 
-  const diffDays = Math.floor((Date.now() - new Date(date).getTime()) / 86400000)
-
-  if (diffDays === 0) return 'Today'
-
+  if (diffMins < 1) return 'Just now'
+  if (diffMins < 60) return `${diffMins}m ago`
+  if (diffHours < 24) return `${diffHours}h ago`
   if (diffDays === 1) return 'Yesterday'
-
   if (diffDays < 7) return `${diffDays} days ago`
-
   if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`
-
   if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`
-
   return `${Math.floor(diffDays / 365)} years ago`
-
 }
 
 
@@ -104,7 +108,7 @@ export function slugify(text: string): string {
 
 export function getImageUrl(path?: string): string {
 
-  if (!path) return togetherHeart
+  if (!path) return COMMUNITY_BG_PRIMARY
 
   if (path.startsWith('http')) return path
 
@@ -112,30 +116,11 @@ export function getImageUrl(path?: string): string {
 
 }
 
-
-
-import togetherHeart from '@/assets/images/e893f5e1f16a29a258062e76d85f8615.jpg'
-import unityHands from '@/assets/images/b902c6f227c1db0b15f1c90d56502b05.jpg'
-import strongerTogether from '@/assets/images/14c45f77225500dbddf329ed05df5206.jpg'
-
-const categoryHeroImages: Record<string, string> = {
-  medical: unityHands,
-  education: togetherHeart,
-  emergency: strongerTogether,
-  family: togetherHeart,
-  mosque: unityHands,
-  business: strongerTogether,
-  orphan: togetherHeart,
-  community: unityHands,
-}
-
-
-
 export function getCampaignHeroImage(campaign: { cover_image?: string; category?: { slug: string } }): string {
   if (campaign.cover_image) return getImageUrl(campaign.cover_image)
   const slug = campaign.category?.slug
-  if (slug && categoryHeroImages[slug]) return categoryHeroImages[slug]
-  return categoryHeroImages.community
+  if (slug && CATEGORY_HERO_IMAGES[slug]) return CATEGORY_HERO_IMAGES[slug]
+  return DEFAULT_CAMPAIGN_HERO
 }
 
 

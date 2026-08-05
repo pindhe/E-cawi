@@ -81,16 +81,18 @@ export default function Logo({
               tone === 'light' ? 'text-white' : 'gradient-text',
             )}
           >
-            Caawi
+            ilacaawi
           </span>
           {showTagline && (
             <span
               className={cn(
-                'block text-[10px] tracking-wider uppercase mt-0.5',
-                tone === 'light' ? 'text-white/70' : 'text-gray-400 dark:text-gray-500',
+                'block text-[10px] font-medium tracking-widest uppercase mt-0.5',
+                tone === 'light'
+                  ? 'text-white/80'
+                  : 'text-gray-900 dark:text-white',
               )}
             >
-              Somaliland
+              East Africa
             </span>
           )}
         </div>
@@ -102,7 +104,7 @@ export default function Logo({
 
   if (linkTo === false) {
     return (
-      <div className={wrapperClass} aria-label="Caawi">
+      <div className={wrapperClass} aria-label="ilacaawi">
         {content}
       </div>
     )
@@ -113,7 +115,7 @@ export default function Logo({
       to={linkTo}
       onClick={onClick}
       className={wrapperClass}
-      aria-label="Caawi — home"
+      aria-label="ilacaawi — home"
     >
       {content}
     </Link>

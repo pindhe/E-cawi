@@ -1,9 +1,24 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from accounts.serializers import UserPublicSerializer
 from .models import (
     Campaign, CampaignComment, CampaignDocument, CampaignImage,
     CampaignReport, CampaignUpdate, Category, FavoriteCampaign,
 )
+
+User = get_user_model()
+
+
+class CampaignOwnerSerializer(serializers.ModelSerializer):
+    full_name = serializers.ReadOnlyField()
+    campaign_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ['id', 'full_name', 'avatar', 'city', 'bio', 'is_verified', 'created_at', 'campaign_count']
+
+    def get_campaign_count(self, obj):
+        return obj.campaigns.filter(status=Campaign.Status.APPROVED).count()
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -65,6 +80,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
 
 
 class CampaignDetailSerializer(CampaignListSerializer):
+    owner = CampaignOwnerSerializer(read_only=True)
     gallery = CampaignImageSerializer(many=True, read_only=True)
     documents = CampaignDocumentSerializer(many=True, read_only=True)
     updates = CampaignUpdateSerializer(many=True, read_only=True)

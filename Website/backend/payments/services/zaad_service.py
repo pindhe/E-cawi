@@ -70,7 +70,7 @@ class ZaadGateway(BasePaymentGateway):
             'reference': reference,
             'phone': phone.replace(' ', ''),
             'callback_url': self.callback_url,
-            'description': metadata.get('description', 'Caawi Donation') if metadata else 'Caawi Donation',
+            'description': metadata.get('description', 'ilacaawi Donation') if metadata else 'ilacaawi Donation',
         }
         payload['signature'] = self._sign(payload)
 

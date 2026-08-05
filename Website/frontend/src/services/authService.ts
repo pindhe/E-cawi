@@ -51,4 +51,4 @@ export async function resetPassword(token: string, password: string, password_co
 export async function changePassword(old_password: string, new_password: string): Promise<void> {
   await api.post('/auth/change-password/', { old_password, new_password })
 }
-
+
