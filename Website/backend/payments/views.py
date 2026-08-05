@@ -144,6 +144,14 @@ class StripeCreateView(views.APIView):
         return PaymentCreateView().post(request)
 
 
+class StripeConfigView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        from django.conf import settings
+        return Response({'publishable_key': settings.STRIPE_PUBLISHABLE_KEY})
+
+
 class StripeWebhookView(views.APIView):
     permission_classes = [permissions.AllowAny]
     authentication_classes = []

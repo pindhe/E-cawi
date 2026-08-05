@@ -173,7 +173,14 @@ export async function getPaymentHistory(page = 1): Promise<{ results: PaymentRec
 }
 
 export async function getStripePublishableKey(): Promise<string> {
-  return import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || ''
+  const envKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || ''
+  if (envKey) return envKey
+  try {
+    const { data } = await api.get<{ publishable_key: string }>('/payments/stripe/config/')
+    return data.publishable_key || ''
+  } catch {
+    return ''
+  }
 }
 
 export function pollPaymentStatus(
