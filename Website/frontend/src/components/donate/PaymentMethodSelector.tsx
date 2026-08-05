@@ -437,8 +437,13 @@ export default function PaymentMethodSelector({
       )}
 
       <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
-        <CheckCircleIcon className="h-4 w-4 text-green-500" />
-        <span>Secured by ilacaawi · PCI-compliant card processing</span>
+        <CheckCircleIcon className="h-4 w-4 shrink-0 text-green-500" />
+        <span>
+          {value === 'stripe' && 'Secured by ilacaawi · PCI-compliant card processing'}
+          {value === 'zaad' && 'Secured by ZAAD & ilacaawi · PIN & OTP protected'}
+          {value === 'edahab' && 'Secured by eDahab & ilacaawi · OTP verified'}
+          {value === 'bank' && 'Secured by ilacaawi · Bank transfer verification'}
+        </span>
       </div>
     </div>
   )
