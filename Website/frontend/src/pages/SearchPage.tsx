@@ -16,6 +16,7 @@ import Button from '@/components/ui/Button'
 import Pagination from '@/components/ui/Pagination'
 import { getCampaigns, getCategories } from '@/services/campaignService'
 import { cn, getCategoryColor } from '@/lib/utils'
+import { COMMUNITY_BG_PRIMARY } from '@/assets/communityImages'
 import type { CampaignFilters, Category } from '@/types'
 
 const PAGE_SIZE = 9
@@ -269,20 +270,24 @@ export default function SearchPage() {
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-gray-200 bg-gradient-to-br from-gray-50 via-white to-primary/5 dark:border-gray-800 dark:from-gray-950 dark:via-gray-950 dark:to-primary/10">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="absolute -right-20 top-0 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-secondary/10 blur-3xl" />
-        </div>
+      <section className="relative overflow-hidden border-b border-gray-200 dark:border-gray-800">
+        <img
+          src={COMMUNITY_BG_PRIMARY}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          aria-hidden
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/65 to-black/50" />
+        <div className="absolute inset-0 bg-primary/10 mix-blend-multiply" />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl dark:text-white">
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t('nav.campaigns')}
             </h1>
-            <p className="mt-3 max-w-2xl text-gray-600 dark:text-gray-400">
+            <p className="mt-3 max-w-2xl text-white/85">
               Discover verified campaigns across Somaliland. Filter by category, city, or cause type.
             </p>
-            <div className="mt-8 max-w-2xl">
+            <div className="mt-8 max-w-2xl [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900">
               <SearchBar defaultValue={q} syncUrl />
             </div>
             <div className="mt-5 flex flex-wrap gap-2">

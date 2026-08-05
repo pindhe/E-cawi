@@ -87,8 +87,6 @@ const socialLinks = [
   },
 ]
 
-const paymentMethods = ['ZAAD', 'eDahab', 'Premier', 'Bank']
-
 export default function Footer() {
   const { t } = useTranslation()
   const [email, setEmail] = useState('')
@@ -207,25 +205,6 @@ export default function Footer() {
                 {t('footer.subscribe')}
               </Button>
             </form>
-          </div>
-        </div>
-
-        {/* Payment methods */}
-        <div className="border-t border-gray-200 py-8 dark:border-gray-800">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              {t('footer.paymentMethods')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {paymentMethods.map(method => (
-                <span
-                  key={method}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
-                >
-                  {method}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
 

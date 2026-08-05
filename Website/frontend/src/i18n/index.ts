@@ -45,7 +45,7 @@ const resources = {
         faq: 'FAQ', privacy: 'Privacy Policy', terms: 'Terms of Service', help: 'Help Center', blog: 'Blog',
         description: 'Somaliland\'s trusted crowdfunding platform for medical, education, emergency, and community causes.',
         followUs: 'Follow Us', newsletterDesc: 'Get updates on new campaigns, success stories, and community impact.',
-        subscribeSuccess: 'Subscribed to newsletter!', paymentMethods: 'Secure Payment Methods',
+        subscribeSuccess: 'Subscribed to newsletter!',
         categories: {
           medical: 'Medical', education: 'Education', emergency: 'Emergency', verified: 'Verified Campaigns',
         },

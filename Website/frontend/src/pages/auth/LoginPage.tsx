@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import SEOHead from '@/components/layout/SEOHead'
 import AuthLayout from '@/components/layout/AuthLayout'
+import AuthDivider from '@/components/auth/AuthDivider'
+import GoogleLoginButton from '@/components/auth/GoogleLoginButton'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
@@ -39,7 +41,11 @@ export default function LoginPage() {
   return (
     <>
       <SEOHead title="Login" />
-      <AuthLayout title={t('auth.login')} subtitle="Sign in to manage your campaigns and donations">
+      <AuthLayout title={t('auth.login')} subtitle="Sign in to manage your campaigns and donations" variant="login">
+        <GoogleLoginButton />
+
+        <AuthDivider />
+
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <Input label={t('auth.email')} type="email" placeholder="you@example.com" {...register('email')} error={errors.email?.message} />
           <Input label={t('auth.password')} type="password" placeholder="••••••••" {...register('password')} error={errors.password?.message} />
@@ -48,20 +54,6 @@ export default function LoginPage() {
           </div>
           <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>{t('auth.login')}</Button>
         </form>
-
-        <div className="relative my-8">
-          <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200 dark:border-gray-800" /></div>
-          <div className="relative flex justify-center text-sm"><span className="px-3 bg-white dark:bg-gray-950 text-gray-500">or</span></div>
-        </div>
-
-        <Button variant="outline" fullWidth size="lg" type="button">
-          {t('auth.googleLogin')}
-        </Button>
-
-        <p className="text-center mt-8 text-sm text-gray-500">
-          {t('auth.noAccount')}{' '}
-          <Link to="/register" className="text-primary font-semibold hover:underline">{t('auth.register')}</Link>
-        </p>
       </AuthLayout>
     </>
   )

@@ -6,87 +6,20 @@ import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar from '@/components/campaigns/SearchBar'
 import Button from '@/components/ui/Button'
 import { getCampaigns, getPublicStats } from '@/services/campaignService'
-import { formatCompactStat, getCampaignHeroImage } from '@/lib/utils'
+import { formatCompactStat } from '@/lib/utils'
+import { COMMUNITY_BG_SLIDES } from '@/assets/communityImages'
 import type { Campaign } from '@/types'
-
-interface HeroSlide {
-  url: string
-  alt: string
-  slug?: string
-  title?: string
-  category?: string
-  raised?: number
-  progress?: number
-}
-
-const FALLBACK_SLIDES: HeroSlide[] = [
-  {
-    url: 'https://images.unsplash.com/photo-1532629345422-7515f3d4bb93?w=1920&q=80&auto=format&fit=crop',
-    alt: 'Community hands together',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=80&auto=format&fit=crop',
-    alt: 'Helping children',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1920&q=80&auto=format&fit=crop',
-    alt: 'Community support',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1593113598332-c288282e2963?w=1920&q=80&auto=format&fit=crop',
-    alt: 'Charity and giving',
-  },
-]
-
-function buildHeroSlides(campaigns: Campaign[]): HeroSlide[] {
-  const seen = new Set<string | number>()
-  const slides: HeroSlide[] = []
-
-  for (const campaign of campaigns) {
-    if (seen.has(campaign.id)) continue
-    seen.add(campaign.id)
-    slides.push({
-      url: getCampaignHeroImage(campaign),
-      alt: campaign.title,
-      slug: campaign.slug,
-      title: campaign.title,
-      category: campaign.category?.name,
-      raised: campaign.raised_amount,
-      progress: campaign.progress_percentage,
-    })
-    if (slides.length >= 6) break
-  }
-
-  return slides
-}
-
-async function fetchHeroCampaigns(): Promise<Campaign[]> {
-  const [featured, emergency, trending] = await Promise.all([
-    getCampaigns({ featured: true, page_size: 6 }),
-    getCampaigns({ emergency: true, page_size: 6 }),
-    getCampaigns({ ordering: '-raised_amount', page_size: 6 }),
-  ])
-
-  const merged: Campaign[] = []
-  const seen = new Set<string | number>()
-
-  for (const campaign of [...featured.results, ...emergency.results, ...trending.results]) {
-    if (seen.has(campaign.id)) continue
-    seen.add(campaign.id)
-    merged.push(campaign)
-    if (merged.length >= 6) break
-  }
-
-  return merged
-}
 
 export default function HeroSection() {
   const { t } = useTranslation()
   const [activeIndex, setActiveIndex] = useState(0)
 
-  const { data: campaigns = [] } = useQuery({
-    queryKey: ['hero-campaigns'],
-    queryFn: fetchHeroCampaigns,
+  const { data: featuredCampaign } = useQuery({
+    queryKey: ['hero-featured-campaign'],
+    queryFn: async () => {
+      const data = await getCampaigns({ featured: true, page_size: 1 })
+      return data.results[0] ?? null
+    },
     staleTime: 5 * 60 * 1000,
   })
 
@@ -96,10 +29,7 @@ export default function HeroSection() {
     staleTime: 5 * 60 * 1000,
   })
 
-  const slides = useMemo(() => {
-    const dynamicSlides = buildHeroSlides(campaigns)
-    return dynamicSlides.length > 0 ? dynamicSlides : FALLBACK_SLIDES
-  }, [campaigns])
+  const slides = COMMUNITY_BG_SLIDES
 
   const statItems = useMemo(() => [
     { label: 'Campaigns', value: stats ? formatCompactStat(stats.total_campaigns) : '—' },
@@ -109,11 +39,6 @@ export default function HeroSection() {
   ], [stats])
 
   useEffect(() => {
-    setActiveIndex(0)
-  }, [slides.length])
-
-  useEffect(() => {
-    if (slides.length <= 1) return undefined
     const timer = setInterval(() => {
       setActiveIndex(prev => (prev + 1) % slides.length)
     }, 6000)
@@ -121,6 +46,7 @@ export default function HeroSection() {
   }, [slides.length])
 
   const activeSlide = slides[activeIndex]
+  const campaign = featuredCampaign as Campaign | null | undefined
 
   return (
     <section className="relative min-h-[85vh] flex items-center overflow-hidden">
@@ -128,7 +54,7 @@ export default function HeroSection() {
         <AnimatePresence mode="sync">
           <motion.div
             key={activeIndex}
-            initial={{ opacity: 0, scale: 1.08 }}
+            initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.2, ease: 'easeOut' }}
@@ -137,65 +63,61 @@ export default function HeroSection() {
             <img
               src={activeSlide.url}
               alt={activeSlide.alt}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover object-center"
               loading={activeIndex === 0 ? 'eager' : 'lazy'}
             />
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
-        <div className="absolute inset-0 bg-primary/20 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40" />
+        <div className="absolute inset-0 bg-primary/15 mix-blend-multiply" />
 
-        {activeSlide.slug && activeSlide.title && (
+        {campaign && (
           <motion.div
-            key={`campaign-${activeSlide.slug}`}
+            key={`campaign-${campaign.slug}`}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="absolute bottom-8 left-4 sm:left-8 z-10 max-w-md"
+            className="absolute bottom-8 left-4 z-10 max-w-md sm:left-8"
           >
             <Link
-              to={`/campaigns/${activeSlide.slug}`}
-              className="group block bg-black/40 backdrop-blur-md border border-white/20 rounded-2xl p-4 hover:bg-black/55 transition-colors"
+              to={`/campaigns/${campaign.slug}`}
+              className="group block rounded-2xl border border-white/20 bg-black/45 p-4 backdrop-blur-md transition-colors hover:bg-black/60"
             >
-              {activeSlide.category && (
-                <span className="text-xs font-medium uppercase tracking-wide text-primary">
-                  {activeSlide.category}
-                </span>
-              )}
-              <p className="text-white font-semibold mt-1 line-clamp-2 group-hover:text-primary transition-colors">
-                {activeSlide.title}
+              <span className="text-xs font-medium uppercase tracking-wide text-primary">
+                Featured Campaign
+              </span>
+              <p className="mt-1 line-clamp-2 font-semibold text-white transition-colors group-hover:text-primary">
+                {campaign.title}
               </p>
-              {activeSlide.raised != null && activeSlide.progress != null && (
-                <p className="text-sm text-white/70 mt-2">
-                  {formatCompactStat(activeSlide.raised, 'currency')} raised · {activeSlide.progress}% funded
-                </p>
-              )}
+              <p className="mt-2 text-sm text-white/70">
+                {formatCompactStat(campaign.raised_amount, 'currency')} raised · {campaign.progress_percentage}% funded
+              </p>
             </Link>
           </motion.div>
         )}
       </div>
 
-      <div className="absolute top-20 right-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-20 left-10 w-80 h-80 bg-secondary/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="pointer-events-none absolute top-20 right-10 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-20 left-10 h-80 w-80 rounded-full bg-secondary/20 blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-28">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/90 text-sm mb-6"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/90 backdrop-blur-md"
         >
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          Somaliland's #1 Crowdfunding Platform
+          <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+          Somaliland&apos;s #1 Crowdfunding Platform
         </motion.div>
 
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.6 }}
-          className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 text-white leading-tight"
+          className="mb-6 text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-7xl"
         >
           {t('hero.title')}
         </motion.h1>
@@ -204,7 +126,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl"
         >
           {t('hero.subtitle')}
         </motion.p>
@@ -213,7 +135,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mb-8 [&_input]:bg-white/95 [&_input]:border-white/30 [&_input]:text-gray-900 [&_input]:placeholder:text-gray-400"
+          className="mb-8 [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900 [&_input]:placeholder:text-gray-400"
         >
           <SearchBar large />
         </motion.div>
@@ -222,7 +144,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="flex flex-wrap justify-center gap-4 mb-16"
+          className="mb-16 flex flex-wrap justify-center gap-4"
         >
           <Link to="/search">
             <Button size="lg" className="min-w-[180px]">{t('hero.cta')}</Button>
@@ -238,7 +160,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto"
+          className="mx-auto grid max-w-3xl grid-cols-2 gap-4 md:grid-cols-4"
         >
           {statItems.map((stat, i) => (
             <motion.div
@@ -246,29 +168,27 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.55 + i * 0.08 }}
-              className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition-colors"
+              className="rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-colors hover:bg-white/15"
             >
-              <div className="text-2xl sm:text-3xl font-bold text-white">{stat.value}</div>
-              <div className="text-sm text-white/70 mt-1">{stat.label}</div>
+              <div className="text-2xl font-bold text-white sm:text-3xl">{stat.value}</div>
+              <div className="mt-1 text-sm text-white/70">{stat.label}</div>
             </motion.div>
           ))}
         </motion.div>
 
-        {slides.length > 1 && (
-          <div className="flex justify-center gap-2 mt-10">
-            {slides.map((slide, i) => (
-              <button
-                key={slide.slug ?? slide.url}
-                type="button"
-                onClick={() => setActiveIndex(i)}
-                aria-label={slide.title ? `View ${slide.title}` : `Slide ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === activeIndex ? 'w-8 bg-primary' : 'w-2 bg-white/40 hover:bg-white/60'
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        <div className="mt-10 flex justify-center gap-2">
+          {slides.map((slide, i) => (
+            <button
+              key={slide.url}
+              type="button"
+              onClick={() => setActiveIndex(i)}
+              aria-label={`Background slide ${i + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                i === activeIndex ? 'w-8 bg-primary' : 'w-2 bg-white/40 hover:bg-white/60'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   )

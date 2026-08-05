@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { ChevronRightIcon, HomeIcon } from '@heroicons/react/24/outline'
 import SEOHead from '@/components/layout/SEOHead'
 import { cn } from '@/lib/utils'
+import { COMMUNITY_BG_PRIMARY } from '@/assets/communityImages'
 
 interface Breadcrumb {
   label: string
@@ -34,11 +35,14 @@ export default function MarketingPageLayout({
   return (
     <>
       <SEOHead title={seoTitle ?? title} description={seoDescription} />
-      <section className="relative overflow-hidden border-b border-gray-200 bg-gradient-to-br from-gray-50 via-white to-primary/5 dark:border-gray-800 dark:from-gray-950 dark:via-gray-950 dark:to-primary/10">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="absolute -top-24 right-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute bottom-0 left-0 h-64 w-64 rounded-full bg-secondary/10 blur-3xl" />
-        </div>
+      <section className="relative overflow-hidden border-b border-gray-200 dark:border-gray-800">
+        <img
+          src={COMMUNITY_BG_PRIMARY}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-40 dark:opacity-25"
+          aria-hidden
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/90 via-white/85 to-primary/10 dark:from-gray-950/95 dark:via-gray-950/90 dark:to-primary/15" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           {breadcrumbs && breadcrumbs.length > 0 && (
             <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
