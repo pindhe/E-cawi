@@ -350,6 +350,10 @@ export default function DonatePage() {
                     setReceipt(result.receipt_number ?? result.donation_id ?? result.reference ?? 'PAID')
                     toast.success('Payment successful!')
                   }}
+                  walletDisplay={campaign ? {
+                    amount: finalAmount,
+                    campaignTitle: campaign.title,
+                  } : null}
                 />
 
                 <div className="flex justify-between border-t border-gray-100 pt-6 dark:border-gray-800">

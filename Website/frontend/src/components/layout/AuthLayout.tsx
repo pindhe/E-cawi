@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import Logo from '@/components/ui/Logo'
+import UserAccountMenu from '@/components/auth/UserAccountMenu'
+import { useAuth } from '@/contexts/AuthContext'
 import { COMMUNITY_BG_SLIDES } from '@/assets/communityImages'
 
 interface AuthLayoutProps {
@@ -16,6 +18,7 @@ const authSlides = COMMUNITY_BG_SLIDES
 
 export default function AuthLayout({ children, title, subtitle, variant = 'login' }: AuthLayoutProps) {
   const [slideIndex, setSlideIndex] = useState(0)
+  const { isAuthenticated, user } = useAuth()
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -90,21 +93,25 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
       <div className="flex min-h-screen flex-1 flex-col bg-white dark:bg-gray-950">
         <div className="flex items-center justify-between p-6 lg:p-8">
           <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-primary hover:text-primary dark:border-gray-700 dark:text-gray-400"
-              aria-label="Back to home"
-            >
-              <ArrowLeftIcon className="h-5 w-5" />
-            </Link>
-            <Logo size="sm" className="lg:hidden" linkTo="/" />
+          <Link
+            to="/"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-600 transition hover:border-primary hover:text-primary dark:border-gray-700 dark:text-gray-400"
+            aria-label="Back to home"
+          >
+            <ArrowLeftIcon className="h-5 w-5" />
+          </Link>
+          <Logo size="sm" className="lg:hidden" linkTo="/" />
           </div>
+          {isAuthenticated ? (
+            <UserAccountMenu variant="auth" />
+          ) : (
           <Link
             to={variant === 'register' ? '/login' : '/register'}
             className="text-sm font-semibold text-primary hover:underline"
           >
             {variant === 'register' ? 'Sign in' : 'Create account'}
           </Link>
+          )}
         </div>
 
         <div className="flex flex-1 items-center justify-center px-6 pb-12">

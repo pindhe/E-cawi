@@ -6,7 +6,7 @@ import {
   ArrowRightOnRectangleIcon,
   UserPlusIcon, Squares2X2Icon, PlusIcon,
   ShieldCheckIcon, HomeIcon, InformationCircleIcon, MegaphoneIcon,
-  EnvelopeIcon, ChevronDownIcon,
+  EnvelopeIcon,
 } from '@heroicons/react/24/outline'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -14,6 +14,8 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { getUnreadCount } from '@/services/notificationService'
 import { cn } from '@/lib/utils'
 import Logo from '@/components/ui/Logo'
+import UserAccountMenu from '@/components/auth/UserAccountMenu'
+import { getRoleDashboardPath, isAdminUser } from '@/lib/authUtils'
 
 function NavLink({
   to,
@@ -85,7 +87,6 @@ export default function Header() {
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [unread, setUnread] = useState(0)
 
   useEffect(() => {
@@ -100,7 +101,6 @@ export default function Header() {
 
   useEffect(() => {
     setMobileOpen(false)
-    setUserMenuOpen(false)
   }, [location.pathname])
 
   useEffect(() => {
@@ -115,9 +115,8 @@ export default function Header() {
     { to: '/contact', label: t('nav.contact'), icon: EnvelopeIcon, match: (p: string) => p === '/contact' },
   ]
 
-  const initials = user?.full_name
-    ? user.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-    : user?.first_name?.[0]?.toUpperCase() ?? 'U'
+  const dashboardPath = getRoleDashboardPath(user)
+  const admin = isAdminUser(user)
 
   return (
     <>
@@ -170,72 +169,16 @@ export default function Header() {
 
               {isAuthenticated ? (
                 <div className="hidden md:flex items-center gap-2">
-                  <Link
-                    to="/campaigns/create"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30"
-                  >
-                    <PlusIcon className="w-4 h-4" />
-                    {t('nav.createCampaign')}
-                  </Link>
-
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setUserMenuOpen(v => !v)}
-                      className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  {!admin && (
+                    <Link
+                      to="/campaigns/create"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
-                        {initials}
-                      </div>
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200 max-w-[100px] truncate hidden xl:block">
-                        {user?.full_name || user?.first_name}
-                      </span>
-                      <ChevronDownIcon className={cn('w-4 h-4 text-gray-400 transition-transform', userMenuOpen && 'rotate-180')} />
-                    </button>
-
-                    <AnimatePresence>
-                      {userMenuOpen && (
-                        <>
-                          <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
-                          <motion.div
-                            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                            transition={{ duration: 0.15 }}
-                            className="absolute right-0 top-full mt-2 w-52 py-1.5 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200/80 dark:border-gray-700/80 z-50 overflow-hidden"
-                          >
-                            <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800">
-                              <p className="text-sm font-semibold truncate">{user?.full_name}</p>
-                              <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-                            </div>
-                            {[
-                              { to: '/dashboard', label: t('nav.dashboard'), icon: Squares2X2Icon },
-                              ...(user?.role === 'admin' ? [{ to: '/admin', label: t('nav.admin'), icon: ShieldCheckIcon }] : []),
-                            ].map(item => (
-                              <Link
-                                key={item.to}
-                                to={item.to}
-                                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                              >
-                                <item.icon className="w-4 h-4 text-gray-400" />
-                                {item.label}
-                              </Link>
-                            ))}
-                            <div className="border-t border-gray-100 dark:border-gray-800 mt-1 pt-1">
-                              <button
-                                type="button"
-                                onClick={logout}
-                                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
-                              >
-                                <ArrowRightOnRectangleIcon className="w-4 h-4" />
-                                {t('nav.logout')}
-                              </button>
-                            </div>
-                          </motion.div>
-                        </>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                      <PlusIcon className="w-4 h-4" />
+                      {t('nav.createCampaign')}
+                    </Link>
+                  )}
+                  <UserAccountMenu />
                 </div>
               ) : (
                 <div className="hidden md:flex items-center gap-2">
@@ -315,15 +258,18 @@ export default function Header() {
                 </div>
                 {isAuthenticated ? (
                   <>
-                    <Link
-                      to="/campaigns/create"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary text-white font-semibold"
-                    >
-                      <PlusIcon className="w-5 h-5" /> {t('nav.createCampaign')}
-                    </Link>
-                    <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
-                      <Squares2X2Icon className="w-5 h-5 text-gray-400" /> {t('nav.dashboard')}
+                    {!admin && (
+                      <Link
+                        to="/campaigns/create"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary text-white font-semibold"
+                      >
+                        <PlusIcon className="w-5 h-5" /> {t('nav.createCampaign')}
+                      </Link>
+                    )}
+                    <Link to={dashboardPath} onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
+                      {admin ? <ShieldCheckIcon className="w-5 h-5 text-gray-400" /> : <Squares2X2Icon className="w-5 h-5 text-gray-400" />}
+                      {admin ? t('nav.admin') : t('nav.dashboard')}
                     </Link>
                     <button type="button" onClick={() => { logout(); setMobileOpen(false) }} className="flex w-full items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">
                       <ArrowRightOnRectangleIcon className="w-5 h-5" /> {t('nav.logout')}

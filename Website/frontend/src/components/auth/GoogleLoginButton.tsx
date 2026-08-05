@@ -4,7 +4,7 @@ import GoogleIcon from '@/components/ui/GoogleIcon'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import * as authService from '@/services/authService'
-
+import { getRoleDashboardPath } from '@/lib/authUtils'
 declare global {
   interface Window {
     google?: {
@@ -63,7 +63,8 @@ export default function GoogleLoginButton({ className }: GoogleLoginButtonProps)
             localStorage.setItem('refresh_token', tokens.refresh)
             await refreshUser()
             toast.success('Signed in with Google')
-            window.location.href = '/dashboard'
+            const me = await authService.getMe()
+            window.location.href = getRoleDashboardPath(me)
           } catch {
             toast.error('Google sign-in failed')
           } finally {

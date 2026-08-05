@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -11,8 +12,8 @@ import GoogleLoginButton from '@/components/auth/GoogleLoginButton'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
+import { getRoleDashboardPath } from '@/lib/authUtils'
 import type { RegisterData } from '@/types'
-
 const schema = z.object({
   email: z.string().email('Invalid email'),
   first_name: z.string().min(1, 'First name required'),
@@ -25,17 +26,23 @@ type FormData = RegisterData
 
 export default function RegisterPage() {
   const { t } = useTranslation()
-  const { register: signup } = useAuth()
+  const { register: signup, isAuthenticated, user, isLoading } = useAuth()
   const navigate = useNavigate()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
 
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user) {
+      navigate(getRoleDashboardPath(user), { replace: true })
+    }
+  }, [isLoading, isAuthenticated, user, navigate])
+
   const onSubmit = async (data: FormData) => {
     try {
-      await signup(data)
+      const newUser = await signup(data)
       toast.success('Account created!')
-      navigate('/dashboard')
+      navigate(getRoleDashboardPath(newUser), { replace: true })
     } catch {
       toast.error('Registration failed')
     }

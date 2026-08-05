@@ -63,7 +63,6 @@ export default function MobileWalletModal({
   const [otp, setOtp] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [devOtp, setDevOtp] = useState<string | null>(null)
   const [countdown, setCountdown] = useState(0)
 
   const pinSubmittedRef = useRef(false)
@@ -75,7 +74,6 @@ export default function MobileWalletModal({
       setPin('')
       setOtp('')
       setError('')
-      setDevOtp(null)
       setCountdown(0)
       pinSubmittedRef.current = false
       otpSubmittedRef.current = false
@@ -114,7 +112,6 @@ export default function MobileWalletModal({
         setOtp('')
         setCountdown(60)
         otpSubmittedRef.current = false
-        if (result.dev_otp) setDevOtp(result.dev_otp)
       } else {
         setError(result.message)
         setPin('')
@@ -167,7 +164,6 @@ export default function MobileWalletModal({
         setCountdown(60)
         setOtp('')
         otpSubmittedRef.current = false
-        if (result.dev_otp) setDevOtp(result.dev_otp)
       } else {
         setError(result.message)
       }
@@ -186,9 +182,6 @@ export default function MobileWalletModal({
   }, [open])
 
   if (!open) return null
-
-  const steps = ['PIN', 'Code', 'Done']
-  const stepIndex = step === 'pin' ? 0 : step === 'otp' ? 1 : 2
 
   return createPortal(
     <AnimatePresence>
@@ -238,33 +231,8 @@ export default function MobileWalletModal({
             </p>
           </div>
 
-          {/* Step indicator */}
-          <div className="flex items-center justify-center gap-2 border-b border-gray-100 px-6 py-3 dark:border-gray-800">
-            {steps.map((label, i) => (
-              <div key={label} className="flex items-center gap-2">
-                <div className={cn(
-                  'flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition-colors',
-                  i < stepIndex ? 'bg-green-500 text-white' :
-                  i === stepIndex ? (provider === 'zaad' ? 'bg-green-100 text-green-700 ring-2 ring-green-500' : 'bg-orange-100 text-orange-700 ring-2 ring-orange-500') :
-                  'bg-gray-100 text-gray-400 dark:bg-gray-800',
-                )}>
-                  {i < stepIndex ? '✓' : i + 1}
-                </div>
-                <span className={cn(
-                  'text-xs font-medium',
-                  i === stepIndex ? 'text-gray-900 dark:text-white' : 'text-gray-400',
-                )}>
-                  {label}
-                </span>
-                {i < steps.length - 1 && (
-                  <div className={cn('mx-1 h-px w-4', i < stepIndex ? 'bg-green-400' : 'bg-gray-200 dark:bg-gray-700')} />
-                )}
-              </div>
-            ))}
-          </div>
-
           {/* Body */}
-          <div className="relative px-6 py-7">
+          <div className="relative px-6 py-8">
             {loading && (
               <div className="absolute inset-0 z-10 flex items-center justify-center rounded-b-3xl bg-white/80 backdrop-blur-sm dark:bg-gray-900/80">
                 <div className="flex flex-col items-center gap-2">
@@ -277,71 +245,69 @@ export default function MobileWalletModal({
             )}
 
             {step === 'pin' && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="text-center">
-                  <div className={cn('mx-auto flex h-11 w-11 items-center justify-center rounded-full', cfg.ring)}>
-                    <LockClosedIcon className={cn('h-5 w-5', cfg.accent)} />
+                  <div className={cn('mx-auto flex h-12 w-12 items-center justify-center rounded-full', cfg.ring)}>
+                    <LockClosedIcon className={cn('h-6 w-6', cfg.accent)} />
                   </div>
-                  <h3 className="mt-3 text-base font-bold text-gray-900 dark:text-white">Enter Your PIN</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Enter your 4-digit {cfg.label} PIN to continue
+                  <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">Enter Your PIN</h3>
+                  <p className="mt-1.5 text-sm text-gray-500">
+                    Enter your 4-digit {cfg.label} PIN to authorize this payment
                   </p>
                 </div>
 
-                <CodeInput
-                  length={4}
-                  value={pin}
-                  onChange={setPin}
-                  masked
-                  error={!!error}
-                  disabled={loading}
-                  autoFocus
-                  variant={cfg.variant}
-                />
+                <div className={cn(
+                  'mx-auto max-w-xs rounded-2xl border-2 bg-gray-50/80 px-4 py-6 dark:bg-gray-800/50',
+                  provider === 'zaad' ? 'border-green-100 dark:border-green-900/40' : 'border-orange-100 dark:border-orange-900/40',
+                )}>
+                  <CodeInput
+                    length={4}
+                    value={pin}
+                    onChange={setPin}
+                    masked
+                    error={!!error}
+                    disabled={loading}
+                    autoFocus
+                    variant={cfg.variant}
+                  />
+                </div>
 
                 {error && (
                   <p className="text-center text-sm font-medium text-red-500">{error}</p>
-                )}
-
-                {(import.meta.env.DEV || import.meta.env.MODE === 'development') && (
-                  <p className="text-center text-xs text-gray-400">
-                    Test PIN: <span className="font-mono font-semibold text-gray-500">1234</span>
-                  </p>
                 )}
               </div>
             )}
 
             {step === 'otp' && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="text-center">
-                  <div className={cn('mx-auto flex h-11 w-11 items-center justify-center rounded-full', cfg.ring)}>
-                    <ShieldCheckIcon className={cn('h-5 w-5', cfg.accent)} />
+                  <div className={cn('mx-auto flex h-12 w-12 items-center justify-center rounded-full', cfg.ring)}>
+                    <ShieldCheckIcon className={cn('h-6 w-6', cfg.accent)} />
                   </div>
-                  <h3 className="mt-3 text-base font-bold text-gray-900 dark:text-white">Verification Code</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Enter the 6-digit code sent to<br />
-                    <span className="font-mono font-medium text-gray-700 dark:text-gray-300">{maskedPhone}</span>
+                  <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">Verification Code</h3>
+                  <p className="mt-1.5 text-sm text-gray-500">
+                    Enter the 6-digit code sent to
                   </p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-gray-700 dark:text-gray-300">{maskedPhone}</p>
                 </div>
 
-                <CodeInput
-                  length={6}
-                  value={otp}
-                  onChange={setOtp}
-                  error={!!error}
-                  disabled={loading}
-                  autoFocus
-                  variant={cfg.variant}
-                />
+                <div className={cn(
+                  'mx-auto max-w-xs rounded-2xl border-2 bg-gray-50/80 px-4 py-6 dark:bg-gray-800/50',
+                  provider === 'zaad' ? 'border-green-100 dark:border-green-900/40' : 'border-orange-100 dark:border-orange-900/40',
+                )}>
+                  <CodeInput
+                    length={6}
+                    value={otp}
+                    onChange={setOtp}
+                    error={!!error}
+                    disabled={loading}
+                    autoFocus
+                    variant={cfg.variant}
+                  />
+                </div>
 
                 {error && (
                   <p className="text-center text-sm font-medium text-red-500">{error}</p>
-                )}
-
-                {devOtp && (import.meta.env.DEV || import.meta.env.MODE === 'development') && (
-                  <p className="rounded-lg bg-amber-50 py-2 text-center text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
-                    Test code: <span className="font-mono font-bold">{devOtp}</span>
-                  </p>
                 )}
 
                 <div className="flex items-center justify-between text-xs text-gray-500">
@@ -382,7 +348,7 @@ export default function MobileWalletModal({
             )}
           </div>
 
-          {step === 'pin' && (
+          {(step === 'pin' || step === 'otp') && (
             <div className="border-t border-gray-100 px-6 py-3 dark:border-gray-800">
               <p className="flex items-center justify-center gap-1.5 text-xs text-gray-400">
                 <ShieldCheckIcon className="h-3.5 w-3.5" />

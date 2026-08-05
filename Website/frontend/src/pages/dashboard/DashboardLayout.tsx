@@ -5,6 +5,8 @@ import {
   ClockIcon, BellIcon, Cog6ToothIcon,
 } from '@heroicons/react/24/outline'
 import { useAuth } from '@/contexts/AuthContext'
+import { isAdminUser } from '@/lib/authUtils'
+import GuestDashboardPage from '@/pages/dashboard/GuestDashboardPage'
 
 const links = [
   { to: '/dashboard', icon: UserCircleIcon, label: 'profile', exact: true },
@@ -18,17 +20,27 @@ const links = [
 
 export default function DashboardLayout() {
   const { t } = useTranslation()
-  const { isAuthenticated, isLoading } = useAuth()
+  const { user, isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
 
   if (isLoading) return null
-  if (!isAuthenticated) return <Navigate to="/login" />
+
+  if (isAuthenticated && isAdminUser(user)) {
+    return <Navigate to="/admin" replace />
+  }
+
+  if (!isAuthenticated) {
+    return <GuestDashboardPage />
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="grid lg:grid-cols-4 gap-8">
         <aside className="lg:col-span-1">
           <nav className="glass-card p-4 space-y-1 sticky top-24">
+            <p className="px-4 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+              {t('nav.dashboard')}
+            </p>
             {links.map(link => {
               const active = link.exact ? location.pathname === link.to : location.pathname.startsWith(link.to)
               return (

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ShieldCheckIcon, CheckCircleIcon, ChevronLeftIcon } from '@heroicons/react/24/outline'
+import { ShieldCheckIcon, ChevronLeftIcon } from '@heroicons/react/24/outline'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import MobileWalletModal from '@/components/donate/MobileWalletModal'
+import MobileWalletCheckoutForm from '@/components/donate/MobileWalletCheckoutForm'
 import StripeCheckoutForm from '@/components/donate/StripeCheckoutForm'
-import { validateWalletNumber, type WalletCheckoutData } from '@/services/paymentService'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod } from '@/types'
+import type { WalletCheckoutData } from '@/services/paymentService'
 
 interface PaymentMethodOption {
   id: PaymentMethod
@@ -53,87 +54,6 @@ export const PAYMENT_METHODS: PaymentMethodOption[] = [
   },
 ]
 
-type PhoneStatus = 'idle' | 'checking' | 'valid' | 'invalid'
-
-function MobileWalletPhoneField({
-  provider,
-  phone,
-  onPhoneChange,
-  onValidated,
-}: {
-  provider: 'zaad' | 'edahab'
-  phone: string
-  onPhoneChange: (phone: string) => void
-  onValidated: (sessionId: string, maskedPhone: string) => void
-}) {
-  const [status, setStatus] = useState<PhoneStatus>('idle')
-  const [message, setMessage] = useState('')
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lastValidatedRef = useRef('')
-
-  const validate = useCallback(async (phoneValue: string) => {
-    const digits = phoneValue.replace(/\D/g, '')
-    if (digits.length < 9) {
-      setStatus('idle')
-      setMessage('')
-      return
-    }
-    if (digits === lastValidatedRef.current) return
-
-    setStatus('checking')
-    setMessage('Checking number...')
-    const result = await validateWalletNumber(provider, phoneValue)
-
-    if (result.valid && result.session_id && result.masked_phone) {
-      setStatus('valid')
-      setMessage(result.message)
-      lastValidatedRef.current = digits
-      onValidated(result.session_id, result.masked_phone)
-    } else {
-      setStatus('invalid')
-      setMessage(result.message)
-      lastValidatedRef.current = ''
-    }
-  }, [provider, onValidated])
-
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    lastValidatedRef.current = ''
-    setStatus('idle')
-    setMessage('')
-    const digits = phone.replace(/\D/g, '')
-    if (digits.length >= 9) {
-      debounceRef.current = setTimeout(() => validate(phone), 600)
-    }
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
-  }, [phone, validate])
-
-  return (
-    <div className="space-y-2">
-      <Input
-        label={provider === 'zaad' ? 'ZAAD Mobile Number' : 'eDahab Number'}
-        type="tel"
-        placeholder="e.g. 634567891"
-        value={phone}
-        onChange={e => onPhoneChange(e.target.value)}
-        error={status === 'invalid' ? message : undefined}
-      />
-      {status === 'checking' && (
-        <p className="flex items-center gap-1.5 text-sm text-gray-500">
-          <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
-          {message}
-        </p>
-      )}
-      {status === 'valid' && (
-        <p className="flex items-center gap-1.5 text-sm font-medium text-green-600">
-          <CheckCircleIcon className="h-4 w-4" />
-          {message}
-        </p>
-      )}
-    </div>
-  )
-}
-
 interface PaymentMethodSelectorProps {
   phase: 'select' | 'form'
   value: PaymentMethod | null
@@ -159,6 +79,10 @@ interface PaymentMethodSelectorProps {
     customerEmail: string
   } | null
   onStripeSuccess?: (result: { reference?: string; donation_id?: string; receipt_number?: string }) => void
+  walletDisplay?: {
+    amount: number
+    campaignTitle: string
+  } | null
 }
 
 export default function PaymentMethodSelector({
@@ -180,6 +104,7 @@ export default function PaymentMethodSelector({
   onWalletSuccess,
   stripeCheckout,
   onStripeSuccess,
+  walletDisplay,
 }: PaymentMethodSelectorProps) {
   const [walletModalOpen, setWalletModalOpen] = useState(false)
   const [walletSessionId, setWalletSessionId] = useState('')
@@ -194,10 +119,7 @@ export default function PaymentMethodSelector({
     setWalletSessionId(sessionId)
     setWalletMaskedPhone(maskedPhone)
     setWalletProvider(provider)
-    if (openedSessionRef.current !== sessionId) {
-      openedSessionRef.current = sessionId
-      setWalletModalOpen(true)
-    }
+    openedSessionRef.current = sessionId
   }, [])
 
   useEffect(() => {
@@ -260,6 +182,7 @@ export default function PaymentMethodSelector({
         </span>
       </div>
 
+      {!isMobileWallet && (
       <div className="flex items-center justify-between rounded-xl border-2 border-primary/30 bg-primary/5 px-4 py-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-primary">Selected</p>
@@ -267,6 +190,7 @@ export default function PaymentMethodSelector({
         </div>
         {selected.brand}
       </div>
+      )}
 
       {paymentPending && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
@@ -301,27 +225,17 @@ export default function PaymentMethodSelector({
         </div>
       )}
 
-      {isMobileWallet && (
-        <div className="space-y-3">
-          <MobileWalletPhoneField
-            provider={value as 'zaad' | 'edahab'}
-            phone={phone}
-            onPhoneChange={onPhoneChange}
-            onValidated={(sid, masked) => handleWalletValidated(sid, masked, value as 'zaad' | 'edahab')}
-          />
-          <p className="text-center text-xs text-gray-500">
-            Enter your number — PIN verification opens automatically when verified
-          </p>
-          {walletSessionId && !walletModalOpen && (
-            <button
-              type="button"
-              onClick={() => setWalletModalOpen(true)}
-              className="w-full text-center text-sm font-semibold text-primary hover:underline"
-            >
-              Continue to PIN →
-            </button>
-          )}
-        </div>
+      {isMobileWallet && walletDisplay && (
+        <MobileWalletCheckoutForm
+          provider={value as 'zaad' | 'edahab'}
+          amount={walletDisplay.amount}
+          campaignTitle={walletDisplay.campaignTitle}
+          phone={phone}
+          onPhoneChange={onPhoneChange}
+          onValidated={(sid, masked) => handleWalletValidated(sid, masked, value as 'zaad' | 'edahab')}
+          onContinue={() => setWalletModalOpen(true)}
+          sessionReady={!!walletSessionId}
+        />
       )}
 
       {!isMobileWallet && value !== 'stripe' && (

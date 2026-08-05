@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -11,8 +12,8 @@ import GoogleLoginButton from '@/components/auth/GoogleLoginButton'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
+import { getRoleDashboardPath } from '@/lib/authUtils'
 import type { LoginCredentials } from '@/types'
-
 const schema = z.object({
   email: z.string().email('Invalid email'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -22,17 +23,23 @@ type FormData = LoginCredentials
 
 export default function LoginPage() {
   const { t } = useTranslation()
-  const { login } = useAuth()
+  const { login, isAuthenticated, user, isLoading } = useAuth()
   const navigate = useNavigate()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
 
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user) {
+      navigate(getRoleDashboardPath(user), { replace: true })
+    }
+  }, [isLoading, isAuthenticated, user, navigate])
+
   const onSubmit = async (data: FormData) => {
     try {
-      await login(data)
+      const loggedInUser = await login(data)
       toast.success('Welcome back!')
-      navigate('/dashboard')
+      navigate(getRoleDashboardPath(loggedInUser), { replace: true })
     } catch {
       toast.error('Invalid email or password')
     }
