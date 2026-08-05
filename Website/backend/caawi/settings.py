@@ -29,6 +29,11 @@ INSTALLED_APPS = [
     'donations',
     'notifications',
     'core',
+    'products',
+    'orders',
+    'payments',
+    'invoices',
+    'subscriptions',
 ]
 
 MIDDLEWARE = [
@@ -154,3 +159,60 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
 ALLOWED_DOCUMENT_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx']
+
+# Celery
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/0')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ALWAYS_EAGER = config('CELERY_TASK_ALWAYS_EAGER', default=DEBUG, cast=bool)
+
+# Cache (use locmem by default; set USE_REDIS_CACHE=True in production with Redis running)
+USE_REDIS_CACHE = config('USE_REDIS_CACHE', default=False, cast=bool)
+if USE_REDIS_CACHE:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': config('REDIS_URL', default='redis://localhost:6379/1'),
+        }
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
+    }
+
+# Payment Gateway
+PAYMENT_SANDBOX_MODE = config('PAYMENT_SANDBOX_MODE', default=True, cast=bool)
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
+
+# Stripe
+STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY', default='')
+STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY', default='')
+STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default='')
+
+# ZAAD (Telesom)
+ZAAD_API_URL = config('ZAAD_API_URL', default='')
+ZAAD_MERCHANT_ID = config('ZAAD_MERCHANT_ID', default='')
+ZAAD_API_KEY = config('ZAAD_API_KEY', default='')
+ZAAD_API_SECRET = config('ZAAD_API_SECRET', default='')
+ZAAD_CALLBACK_URL = config('ZAAD_CALLBACK_URL', default='http://localhost:8000/api/payments/zaad/webhook/')
+
+# eDahab (Dahabshiil)
+EDAHAB_API_URL = config('EDAHAB_API_URL', default='')
+EDAHAB_MERCHANT_ID = config('EDAHAB_MERCHANT_ID', default='')
+EDAHAB_API_KEY = config('EDAHAB_API_KEY', default='')
+EDAHAB_API_SECRET = config('EDAHAB_API_SECRET', default='')
+EDAHAB_CALLBACK_URL = config('EDAHAB_CALLBACK_URL', default='http://localhost:8000/api/payments/edahab/webhook/')
+
+# SMS
+SMS_BACKEND = config('SMS_BACKEND', default='console')
+SMS_API_URL = config('SMS_API_URL', default='')
+SMS_API_KEY = config('SMS_API_KEY', default='')
+
+# Company info for invoices
+COMPANY_NAME = config('COMPANY_NAME', default='Caawi')
+COMPANY_EMAIL = config('COMPANY_EMAIL', default='noreply@caawi.so')

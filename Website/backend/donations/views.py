@@ -14,7 +14,11 @@ class DonationCreateView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         donation = serializer.save()
-        return Response(DonationSerializer(donation).data, status=status.HTTP_201_CREATED)
+        data = DonationSerializer(donation).data
+        payment_result = getattr(donation, '_payment_result', None)
+        if payment_result:
+            data['payment'] = payment_result
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class DonationHistoryView(generics.ListAPIView):

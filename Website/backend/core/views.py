@@ -1,6 +1,8 @@
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Q
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
+from django.utils import timezone
+from datetime import timedelta
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -23,6 +25,17 @@ class AdminDashboardView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
+        from payments.models import Payment, Refund
+        from orders.models import Order
+        from payments.serializers import PaymentSerializer
+        from orders.serializers import OrderSerializer
+
+        now = timezone.now()
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        year_start = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+
+        paid_payments = Payment.objects.filter(status='paid')
         stats = {
             'total_users': User.objects.count(),
             'verified_users': User.objects.filter(is_verified=True).count(),
@@ -34,16 +47,43 @@ class AdminDashboardView(APIView):
             'total_raised': float(Donation.objects.filter(status='completed').aggregate(
                 total=Sum('amount'))['total'] or 0),
             'total_reports': CampaignReport.objects.filter(is_resolved=False).count(),
+            'today_revenue': float(paid_payments.filter(paid_at__gte=today_start).aggregate(
+                t=Sum('amount'))['t'] or 0),
+            'monthly_revenue': float(paid_payments.filter(paid_at__gte=month_start).aggregate(
+                t=Sum('amount'))['t'] or 0),
+            'yearly_revenue': float(paid_payments.filter(paid_at__gte=year_start).aggregate(
+                t=Sum('amount'))['t'] or 0),
+            'pending_payments': Payment.objects.filter(status__in=['pending', 'processing']).count(),
+            'completed_payments': paid_payments.count(),
+            'total_refunds': Refund.objects.filter(status='completed').count(),
+            'total_orders': Order.objects.count(),
         }
+        stats['payment_methods'] = list(
+            paid_payments.values('provider').annotate(
+                total=Sum('amount'), count=Count('id'),
+            ).order_by('-total')
+        )
         recent_campaigns = Campaign.objects.select_related('owner', 'category').order_by('-created_at')[:10]
         from campaigns.serializers import CampaignListSerializer
         stats['recent_campaigns'] = CampaignListSerializer(
             recent_campaigns, many=True, context={'request': request}
         ).data
+        stats['recent_payments'] = PaymentSerializer(
+            Payment.objects.order_by('-created_at')[:10], many=True,
+        ).data
+        stats['recent_orders'] = OrderSerializer(
+            Order.objects.prefetch_related('items').order_by('-created_at')[:10],
+            many=True,
+        ).data
         monthly = Donation.objects.filter(status='completed').extra(
             select={'month': "strftime('%%Y-%%m', created_at)"}
         ).values('month').annotate(total=Sum('amount'), count=Count('id')).order_by('month')[:12]
         stats['monthly_donations'] = list(monthly)
+        stats['monthly_sales'] = list(
+            paid_payments.extra(
+                select={'month': "strftime('%%Y-%%m', paid_at)"}
+            ).values('month').annotate(total=Sum('amount'), count=Count('id')).order_by('month')[:12]
+        )
         return Response(stats)
 
 

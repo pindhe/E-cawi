@@ -48,11 +48,11 @@ export default function App() {
               {/* Auth pages — no navbar/footer */}
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              <Route path="campaigns/:slug/donate" element={<DonatePage />} />
 
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
                 <Route path="campaigns/:slug" element={<CampaignDetailPage />} />
-                <Route path="campaigns/:slug/donate" element={<DonatePage />} />
                 <Route path="campaigns/create" element={<CreateCampaignPage />} />
                 <Route path="search" element={<SearchPage />} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />

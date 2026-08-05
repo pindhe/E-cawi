@@ -8,6 +8,9 @@ urlpatterns = [
     path('api/auth/', include('accounts.urls')),
     path('api/campaigns/', include('campaigns.urls')),
     path('api/donations/', include('donations.urls')),
+    path('api/payments/', include('payments.urls')),
+    path('api/orders/', include('orders.urls')),
+    path('api/invoices/', include('invoices.urls')),
     path('api/notifications/', include('notifications.urls')),
     path('api/admin/', include('core.urls')),
 ]

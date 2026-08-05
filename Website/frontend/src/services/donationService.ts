@@ -1,8 +1,11 @@
 import api from '@/lib/api'
-import type { DonateData, Donation, PaginatedResponse, TopDonor } from '@/types'
+import type { DonateData, Donation, DonationWithPayment, PaginatedResponse, TopDonor } from '@/types'
 
-export async function createDonation(donationData: DonateData): Promise<Donation> {
-  const { data } = await api.post<Donation>('/donations/', donationData)
+export async function createDonation(donationData: DonateData): Promise<DonationWithPayment> {
+  const { data } = await api.post<DonationWithPayment>('/donations/', {
+    ...donationData,
+    use_payment_gateway: true,
+  })
   return data
 }
 

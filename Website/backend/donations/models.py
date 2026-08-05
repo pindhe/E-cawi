@@ -6,6 +6,7 @@ from django.db import models
 
 class Donation(models.Model):
     class PaymentMethod(models.TextChoices):
+        STRIPE = 'stripe', 'Stripe'
         ZAAD = 'zaad', 'ZAAD'
         EDAHAB = 'edahab', 'eDahab'
         PREMIER = 'premier', 'Premier Wallet'
@@ -13,9 +14,12 @@ class Donation(models.Model):
 
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending'
+        PROCESSING = 'processing', 'Processing'
         COMPLETED = 'completed', 'Completed'
         FAILED = 'failed', 'Failed'
         REFUNDED = 'refunded', 'Refunded'
+        CANCELLED = 'cancelled', 'Cancelled'
+        EXPIRED = 'expired', 'Expired'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     campaign = models.ForeignKey(
@@ -25,14 +29,22 @@ class Donation(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='donations'
     )
+    order = models.ForeignKey(
+        'orders.Order', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='donations',
+    )
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     payment_method = models.CharField(max_length=20, choices=PaymentMethod.choices)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.COMPLETED)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     is_anonymous = models.BooleanField(default=False)
     message = models.TextField(blank=True)
+    donor_name = models.CharField(max_length=255, blank=True)
+    donor_email = models.EmailField(blank=True)
+    donor_phone = models.CharField(max_length=30, blank=True)
     receipt_number = models.CharField(max_length=50, unique=True, blank=True)
     transaction_ref = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ['-created_at']

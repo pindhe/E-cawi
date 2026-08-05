@@ -108,7 +108,7 @@ export interface Campaign {
 
 export type DonationStatus = 'pending' | 'completed' | 'failed' | 'refunded'
 
-export type PaymentMethod = 'zaad' | 'edahab' | 'premier' | 'bank'
+export type PaymentMethod = 'stripe' | 'zaad' | 'edahab' | 'bank'
 
 export interface Donation {
   id: string
@@ -190,8 +190,32 @@ export interface DonateData {
   campaign_id: number | string
   amount: number
   message?: string
-  is_anonymous: boolean
+  is_anonymous?: boolean
   payment_method: PaymentMethod
+  customer_name?: string
+  customer_email?: string
+  customer_phone?: string
+  transfer_reference?: string
+  success_url?: string
+  cancel_url?: string
+  use_payment_gateway?: boolean
+}
+
+export interface DonationPaymentResult {
+  payment_id?: string
+  reference?: string
+  order_number?: string
+  donation_id?: string
+  transaction_id?: string
+  client_secret?: string
+  checkout_url?: string
+  status?: string
+  message?: string
+  requires_action?: boolean
+}
+
+export interface DonationWithPayment extends Donation {
+  payment?: DonationPaymentResult
 }
 
 export interface DashboardStats {
