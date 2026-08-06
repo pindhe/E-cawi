@@ -212,6 +212,38 @@ export function buildReceiptHtml(data: DonationReceiptData): string {
       text-align: center;
     }
     .footer strong { color: #64748b; }
+    @media (max-width: 640px) {
+      .header {
+        padding: 20px 16px 18px;
+      }
+      .header-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .amount-box {
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+      }
+      .amount-label { margin: 0; }
+      .title { font-size: 22px; }
+      .amount { font-size: 26px; }
+      .body { padding: 18px 16px 22px; }
+      .row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 11px 14px;
+      }
+      .label { min-width: 0; font-size: 11px; }
+      .value { text-align: left; font-size: 13px; width: 100%; }
+      .thanks { margin-top: 16px; font-size: 13px; padding: 12px 14px; }
+      .footer { margin-top: 16px; font-size: 10px; }
+    }
     @media print {
       body { background: #fff; }
       .receipt { max-width: 100%; }

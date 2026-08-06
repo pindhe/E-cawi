@@ -77,14 +77,14 @@ export default function CampaignDetailPage() {
   if (!campaign) return <div className="text-center py-20">Campaign not found</div>
 
   const heroImage = getCampaignHeroImage(campaign)
-  const canDonate = campaign.status === 'approved' && campaign.days_left > 0
+  const canDonate = campaign.status === 'approved' && campaign.days_left > 0 && !campaign.is_expired
   const storyText = campaign.story || campaign.description
 
   return (
     <>
       <SEOHead title={campaign.title} description={campaign.description} />
       <div className={cn(
-        'mx-auto w-full max-w-7xl min-w-0 px-3 py-3 md:px-6 md:py-6 lg:py-8',
+        'campaign-detail-root mx-auto w-full max-w-7xl min-w-0 px-3 py-3 md:px-6 md:py-6 lg:py-8',
         canDonate ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-8' : 'pb-4 safe-bottom md:pb-8',
       )}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 md:space-y-5">
@@ -196,31 +196,31 @@ export default function CampaignDetailPage() {
               />
 
               {/* Story */}
-              <Card padding="sm" className="sm:!p-6">
+              <Card padding="xs" className="shadow-[0_2px_16px_rgba(0,0,0,0.06)] md:!p-5">
                 <SectionTitle icon={DocumentIcon} title="Campaign Story" />
                 {campaign.description && campaign.description !== campaign.story && (
-                  <div className="mb-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-3 sm:mb-5 sm:px-4">
-                    <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-primary">Summary</p>
-                    <p className="text-sm leading-relaxed text-gray-700 break-words dark:text-gray-300 sm:text-base">
+                  <div className="mb-3 rounded-[14px] border border-primary/15 bg-primary/5 px-3 py-2.5 md:mb-4 md:px-4 md:py-3">
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-primary">Summary</p>
+                    <p className="text-[13px] leading-relaxed text-gray-700 break-words hyphens-auto dark:text-gray-300 md:text-sm">
                       {campaign.description}
                     </p>
                   </div>
                 )}
                 {storyText ? (
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700 dark:text-gray-300 sm:text-base">
+                  <p className="whitespace-pre-wrap break-words text-[13px] leading-[1.65] text-gray-700 hyphens-auto dark:text-gray-300 md:text-sm md:leading-relaxed">
                     {storyText}
                   </p>
                 ) : (
-                  <p className="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-gray-800/40">
+                  <p className="rounded-[14px] bg-gray-50 px-3 py-5 text-center text-xs text-gray-500 dark:bg-gray-800/40 md:text-sm">
                     The organizer has not added a detailed story yet.
                   </p>
                 )}
               </Card>
 
               {campaign.gallery && campaign.gallery.length > 0 && (
-                <Card>
+                <Card padding="xs" className="md:!p-5">
                   <SectionTitle title="Photo Gallery" subtitle={`${campaign.gallery.length} photos`} />
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
                     {campaign.gallery.map(img => (
                       <figure key={img.id} className="group relative overflow-hidden rounded-xl">
                         <button
@@ -251,7 +251,7 @@ export default function CampaignDetailPage() {
               )}
 
               {(campaign.national_id || campaign.hospital_letter || (campaign.documents && campaign.documents.length > 0)) && (
-                <Card>
+                <Card padding="xs" className="md:!p-5">
                   <SectionTitle icon={ShieldCheckIcon} title="Verification Documents" subtitle="Reviewed by ilacaawi team" />
                   <div className="space-y-2">
                     {campaign.national_id && (
@@ -268,7 +268,7 @@ export default function CampaignDetailPage() {
               )}
 
               {campaign.updates && campaign.updates.length > 0 && (
-                <Card>
+                <Card padding="xs" className="md:!p-5">
                   <SectionTitle title="Campaign Updates" subtitle={`${campaign.updates.length} updates`} />
                   <div className="space-y-5">
                     {campaign.updates.map(update => (
@@ -282,27 +282,28 @@ export default function CampaignDetailPage() {
                 </Card>
               )}
 
-              <Card>
+              <Card padding="xs" className="md:!p-5">
                 <SectionTitle title="Comments" subtitle={`${campaign.comments?.length ?? 0} comments`} />
                 {isAuthenticated ? (
-                  <div className="mb-5 flex flex-col gap-2 sm:flex-row">
+                  <div className="mb-4 flex flex-col gap-2 md:mb-5">
                     <Textarea
                       value={comment}
                       onChange={e => setComment(e.target.value)}
                       placeholder="Share your support or ask a question..."
-                      className="flex-1"
+                      className="flex-1 text-sm"
                     />
                     <Button
                       onClick={() => commentMutation.mutate()}
                       isLoading={commentMutation.isPending}
                       disabled={!comment.trim()}
-                      className="w-full sm:w-auto sm:self-end"
+                      fullWidth
+                      className="md:w-auto md:self-end"
                     >
                       Post
                     </Button>
                   </div>
                 ) : (
-                  <p className="mb-5 text-sm text-gray-500">
+                  <p className="mb-4 text-xs text-gray-500 md:mb-5 md:text-sm">
                     <Link to="/login" className="text-primary font-medium hover:underline">Sign in</Link> to leave a comment.
                   </p>
                 )}
@@ -326,8 +327,8 @@ export default function CampaignDetailPage() {
               </Card>
             </div>
 
-            {/* Sidebar — desktop only for donate card */}
-            <div className="hidden space-y-5 lg:block">
+            {/* Sidebar — desktop */}
+            <div className="hidden min-w-0 space-y-3 lg:block lg:space-y-5">
               <CampaignDonateCard
                 campaign={campaign}
                 slug={slug!}
@@ -349,7 +350,7 @@ export default function CampaignDetailPage() {
               </Card>
 
               {/* Owner */}
-              <Card>
+              <Card padding="xs" className="md:!p-5">
                 <SectionTitle title="Campaign Organizer" compact />
                 <OwnerProfile owner={campaign.owner} location={campaign.city || campaign.location} />
               </Card>
@@ -368,9 +369,9 @@ export default function CampaignDetailPage() {
               </Card>
             </div>
 
-            {/* Mobile-only sidebar sections below main content */}
-            <div className="space-y-5 lg:hidden lg:col-span-1">
-              <Card>
+            {/* Mobile sidebar sections */}
+            <div className="min-w-0 space-y-3 lg:hidden md:space-y-4">
+              <Card padding="xs" className="md:!p-5">
                 <SectionTitle icon={TagIcon} title="Campaign Details" compact />
                 <dl className="space-y-3 text-sm">
                   <DetailRow icon={MapPinIcon} label="Location" value={campaign.city ? `${campaign.city}, ${campaign.location}` : campaign.location} />
@@ -379,7 +380,7 @@ export default function CampaignDetailPage() {
                 </dl>
               </Card>
 
-              <Card>
+              <Card padding="xs" className="md:!p-5">
                 <SectionTitle title="Campaign Organizer" compact />
                 <OwnerProfile owner={campaign.owner} location={campaign.city || campaign.location} />
               </Card>
@@ -390,19 +391,19 @@ export default function CampaignDetailPage() {
 
       {/* Mobile sticky donate bar */}
       {canDonate && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200/90 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.12)] backdrop-blur-md lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
-          <div className="mx-auto flex max-w-lg items-center gap-3">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200/90 bg-white/95 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgba(0,0,0,0.1)] backdrop-blur-md lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
+          <div className="mx-auto flex max-w-lg min-w-0 items-center gap-2.5">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                 {campaign.progress_percentage}% funded
               </p>
-              <p className="text-base font-bold text-primary">
+              <p className="truncate text-sm font-bold text-primary">
                 {formatCompactStat(campaign.raised_amount, 'currency')}
-                <span className="ml-1 text-sm font-normal text-gray-500">raised</span>
+                <span className="ml-1 text-xs font-normal text-gray-500">raised</span>
               </p>
             </div>
             <Link to={`/campaigns/${slug}/donate`} className="shrink-0">
-              <Button size="md" className="min-w-[7.5rem] shadow-lg shadow-primary/20">
+              <Button size="md" className="min-h-12 min-w-[7rem] rounded-[14px] px-5 shadow-lg shadow-primary/20">
                 {t('campaign.donate')}
               </Button>
             </Link>
@@ -446,11 +447,11 @@ function SectionTitle({
   compact?: boolean
 }) {
   return (
-    <div className={cn('flex items-start gap-2', compact ? 'mb-4' : 'mb-5')}>
-      {Icon && <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />}
-      <div>
-        <h2 className={cn('font-bold text-gray-900 dark:text-white', compact ? 'text-base' : 'text-xl')}>{title}</h2>
-        {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
+    <div className={cn('flex items-start gap-2', compact ? 'mb-3' : 'mb-3 md:mb-4')}>
+      {Icon && <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary md:h-5 md:w-5" />}
+      <div className="min-w-0">
+        <h2 className={cn('font-bold text-gray-900 dark:text-white', compact ? 'text-sm md:text-base' : 'text-base md:text-xl')}>{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[11px] text-gray-500 md:text-xs">{subtitle}</p>}
       </div>
     </div>
   )
@@ -482,7 +483,7 @@ function DocLink({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-colors"
+      className="flex min-h-12 items-center gap-2.5 rounded-[14px] border border-gray-200 px-3 py-2.5 transition-colors hover:border-primary hover:bg-primary/5 dark:border-gray-700 md:gap-3 md:px-4 md:py-3"
     >
       <DocumentIcon className="h-5 w-5 text-primary shrink-0" />
       <span className="text-sm font-medium text-gray-900 dark:text-white">{label}</span>

@@ -24,7 +24,7 @@ interface CampaignDonateCardProps {
 
 export default function CampaignDonateCard({ campaign, slug, onReport, className, compact }: CampaignDonateCardProps) {
   const { t } = useTranslation()
-  const canDonate = campaign.status === 'approved' && campaign.days_left > 0
+  const canDonate = campaign.status === 'approved' && campaign.days_left > 0 && !campaign.is_expired
   const isNew = campaign.donor_count === 0 && campaign.raised_amount === 0
 
   const handleShare = async () => {

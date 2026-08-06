@@ -16,7 +16,7 @@ import Button from '@/components/ui/Button'
 import Pagination from '@/components/ui/Pagination'
 import { getCampaigns } from '@/services/campaignService'
 import { cn } from '@/lib/utils'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
 import { COMMUNITY_BG_PRIMARY } from '@/assets/communityImages'
 import type { CampaignFilters } from '@/types'
@@ -160,7 +160,7 @@ function SidebarFilters({
 
 export default function SearchPage() {
   const { t } = useTranslation()
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
   const { isAuthenticated } = useAuth()
   const [params, setParams] = useSearchParams()
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)

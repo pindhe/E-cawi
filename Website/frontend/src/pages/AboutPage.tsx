@@ -7,7 +7,7 @@ import {
 import MarketingPageLayout, { PageCTA, SectionBlock, HeroStatGrid } from '@/components/layout/MarketingPageLayout'
 import { MarketingPageLoading } from '@/components/layout/MarketingPageStates'
 import Card from '@/components/ui/Card'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
 import { getPublicStats } from '@/services/campaignService'
 import { getSiteSettings } from '@/services/contentService'
@@ -43,7 +43,7 @@ const timeline = [
 ]
 
 export default function AboutPage() {
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
   const { isAuthenticated } = useAuth()
 
   const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({

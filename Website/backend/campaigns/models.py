@@ -94,6 +94,26 @@ class Campaign(models.Model):
         delta = self.deadline - timezone.now().date()
         return max(0, delta.days)
 
+    @property
+    def is_past_deadline(self):
+        from campaigns.expiry import is_past_deadline
+        return is_past_deadline(self)
+
+    @property
+    def is_in_grace_period(self):
+        from campaigns.expiry import is_in_grace_period
+        return is_in_grace_period(self)
+
+    @property
+    def grace_days_remaining(self):
+        from campaigns.expiry import grace_days_remaining
+        return grace_days_remaining(self)
+
+    @property
+    def accepts_donations(self):
+        from campaigns.expiry import accepts_donations
+        return accepts_donations(self)
+
 
 class CampaignImage(models.Model):
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name='gallery')

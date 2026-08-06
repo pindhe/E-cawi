@@ -17,17 +17,31 @@ export default function FundingProgressCard({ campaign, className, actions }: Fu
   const avgDonation = campaign.donor_count > 0
     ? campaign.raised_amount / campaign.donor_count
     : 0
-  const ended = campaign.days_left <= 0 || campaign.status === 'closed'
+  const ended = campaign.days_left <= 0 || campaign.status === 'closed' || campaign.is_expired
+  const inGrace = campaign.is_in_grace_period === true
   const progress = Math.min(100, Math.max(0, campaign.progress_percentage))
+
+  const bannerMessage = inGrace
+    ? campaign.grace_days_remaining === 0
+      ? 'This campaign has expired and will be removed from public view soon.'
+      : `This campaign has expired. It will be removed from public view in ${campaign.grace_days_remaining} day${campaign.grace_days_remaining === 1 ? '' : 's'}.`
+    : ended
+      ? 'This campaign has ended'
+      : null
 
   return (
     <Card
       padding="none"
       className={cn('overflow-hidden rounded-[18px] shadow-[0_2px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_16px_rgba(0,0,0,0.25)]', className)}
     >
-      {ended && (
-        <div className="border-b border-amber-200/80 bg-amber-50 px-3 py-2 text-center text-xs font-semibold text-amber-800 md:px-4 md:py-2.5 md:text-sm dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
-          This campaign has ended
+      {bannerMessage && (
+        <div className={cn(
+          'border-b px-3 py-2 text-center text-xs font-semibold md:px-4 md:py-2.5 md:text-sm',
+          inGrace
+            ? 'border-red-200/80 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200'
+            : 'border-amber-200/80 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200',
+        )}>
+          {bannerMessage}
         </div>
       )}
 
@@ -69,7 +83,7 @@ export default function FundingProgressCard({ campaign, className, actions }: Fu
       </div>
 
       {/* Stats — 2 cols mobile, 4 cols desktop (768px+) */}
-      <div className="grid grid-cols-2 border-t border-gray-100 md:grid-cols-4 dark:border-gray-800">
+      <div className="grid grid-cols-2 gap-2 p-3 md:grid-cols-4 md:gap-0 md:border-t md:border-gray-100 md:p-0 dark:md:border-gray-800">
         <StatBox label={t('campaign.raised')} amount={campaign.raised_amount} highlight showZero compact />
         <StatBox label={t('campaign.goal')} amount={campaign.goal_amount} compact />
         <StatBox label="Remaining" amount={campaign.remaining_amount} compact />
@@ -128,8 +142,10 @@ function StatBox({
   return (
     <div
       className={cn(
-        'min-w-0 border-b border-gray-100 last:border-b-0 odd:border-r md:border-b-0 md:border-r md:last:border-r-0 dark:border-gray-800',
-        compact ? 'px-2.5 py-2.5 md:px-4 md:py-3.5' : 'px-4 py-4',
+        'min-w-0',
+        compact
+          ? 'rounded-[14px] bg-gray-50 px-2.5 py-2 md:rounded-none md:border-r md:border-gray-100 md:bg-transparent md:px-4 md:py-3.5 md:last:border-r-0 dark:bg-gray-800/40 dark:md:border-gray-800 dark:md:bg-transparent'
+          : 'border-r border-gray-100 px-4 py-4 last:border-r-0 dark:border-gray-800',
       )}
     >
       <p

@@ -62,6 +62,10 @@ def create_checkout(
     """Create order, donation, payment and initiate gateway."""
     campaign = Campaign.objects.select_for_update().get(pk=campaign_id, status='approved')
 
+    from campaigns.expiry import accepts_donations
+    if not accepts_donations(campaign):
+        raise ValueError('This campaign is no longer accepting donations.')
+
     order = Order.objects.create(
         user=user if user and user.is_authenticated else None,
         customer_name=customer_name,

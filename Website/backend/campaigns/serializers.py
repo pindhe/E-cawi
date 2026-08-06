@@ -60,6 +60,9 @@ class CampaignListSerializer(serializers.ModelSerializer):
     progress_percentage = serializers.ReadOnlyField()
     remaining_amount = serializers.ReadOnlyField()
     days_left = serializers.ReadOnlyField()
+    is_expired = serializers.ReadOnlyField(source='is_past_deadline')
+    is_in_grace_period = serializers.ReadOnlyField()
+    grace_days_remaining = serializers.ReadOnlyField()
     is_favorited = serializers.SerializerMethodField()
 
     class Meta:
@@ -70,6 +73,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
             'deadline', 'days_left', 'location', 'city', 'cover_image',
             'status', 'is_verified', 'is_emergency', 'is_featured',
             'donor_count', 'created_at', 'is_favorited',
+            'is_expired', 'is_in_grace_period', 'grace_days_remaining',
         ]
 
     def get_is_favorited(self, obj):

@@ -4,7 +4,7 @@ import { CalendarIcon, ClockIcon, ArrowRightIcon, NewspaperIcon } from '@heroico
 import MarketingPageLayout, { PageCTA } from '@/components/layout/MarketingPageLayout'
 import { MarketingPageError, MarketingPageLoading } from '@/components/layout/MarketingPageStates'
 import Card from '@/components/ui/Card'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
 import { getBlogPosts } from '@/services/contentService'
 
@@ -17,7 +17,7 @@ function formatDate(dateStr: string) {
 }
 
 export default function BlogPage() {
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
   const { isAuthenticated } = useAuth()
 
   const { data: posts, isLoading, isError } = useQuery({

@@ -14,6 +14,7 @@ import Input from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
 import { getPostLoginPath } from '@/lib/authUtils'
 import type { LoginCredentials } from '@/types'
+
 const schema = z.object({
   email: z.string().email('Invalid email'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -37,7 +38,7 @@ export default function LoginPage() {
     }
   }, [isLoading, isAuthenticated, user, navigate, from])
 
-    const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: FormData) => {
     try {
       const loggedInUser = await login(data)
       toast.success('Welcome back!')
@@ -60,13 +61,41 @@ export default function LoginPage() {
 
         <AuthDivider />
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          <Input label={t('auth.email')} type="email" placeholder="you@example.com" {...register('email')} error={errors.email?.message} />
-          <Input label={t('auth.password')} type="password" placeholder="••••••••" {...register('password')} error={errors.password?.message} />
-          <div className="flex justify-end">
-            <Link to="/forgot-password" className="text-sm text-primary hover:underline">{t('auth.forgotPassword')}</Link>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Input
+            label={t('auth.email')}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            className="min-h-12"
+            {...register('email')}
+            error={errors.email?.message}
+          />
+          <div className="space-y-1.5">
+            <Input
+              label={t('auth.password')}
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className="min-h-12"
+              {...register('password')}
+              error={errors.password?.message}
+            />
+            <div className="flex justify-end pt-0.5">
+              <Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline sm:text-sm">
+                {t('auth.forgotPassword')}
+              </Link>
+            </div>
           </div>
-          <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>{t('auth.login')}</Button>
+          <Button
+            type="submit"
+            fullWidth
+            size="lg"
+            isLoading={isSubmitting}
+            className="mt-1 min-h-12 rounded-[14px] text-base font-semibold shadow-lg shadow-primary/25"
+          >
+            {t('auth.login')}
+          </Button>
         </form>
       </AuthLayout>
     </>

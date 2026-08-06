@@ -67,6 +67,7 @@ interface CreateCampaignFormProps {
   onSuccess?: () => void
   onCancel?: () => void
   inModal?: boolean
+  cancelLabel?: string
 }
 
 function ReviewRow({ label, value }: { label: string; value?: string | number | null }) {
@@ -84,6 +85,7 @@ export default function CreateCampaignForm({
   onSuccess,
   onCancel,
   inModal = false,
+  cancelLabel = 'Cancel',
 }: CreateCampaignFormProps) {
   const queryClient = useQueryClient()
   const { user } = useAuth()
@@ -382,7 +384,7 @@ export default function CreateCampaignForm({
   const footer = (
     <div className={cn(
       'flex items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-gray-800',
-      inModal && '-mx-6 -mb-5 mt-2 bg-white/95 px-6 pb-5 backdrop-blur dark:bg-gray-950/95',
+      inModal && '-mx-4 -mb-[max(0px,env(safe-area-inset-bottom))] mt-2 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur dark:bg-gray-950/95 md:-mx-6 md:px-6 md:pb-5',
     )}>
       <div className="flex gap-2">
         {step > 0 ? (
@@ -392,7 +394,8 @@ export default function CreateCampaignForm({
           </Button>
         ) : onCancel ? (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            <ArrowLeftIcon className="h-4 w-4" />
+            {cancelLabel}
           </Button>
         ) : (
           <span />

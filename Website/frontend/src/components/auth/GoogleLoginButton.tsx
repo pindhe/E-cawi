@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import * as authService from '@/services/authService'
 import { getPostLoginPath } from '@/lib/authUtils'
+
 declare global {
   interface Window {
     google?: {
@@ -21,6 +22,7 @@ declare global {
 
 interface GoogleLoginButtonProps {
   className?: string
+  fullWidth?: boolean
 }
 
 function decodeGoogleJwt(token: string): {
@@ -34,7 +36,7 @@ function decodeGoogleJwt(token: string): {
   return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
 }
 
-export default function GoogleLoginButton({ className }: GoogleLoginButtonProps) {
+export default function GoogleLoginButton({ className, fullWidth = true }: GoogleLoginButtonProps) {
   const { refreshUser } = useAuth()
   const hiddenButtonRef = useRef<HTMLDivElement>(null)
   const [loading, setLoading] = useState(false)
@@ -117,19 +119,20 @@ export default function GoogleLoginButton({ className }: GoogleLoginButtonProps)
   }
 
   return (
-    <div className={cn('flex justify-center', className)}>
+    <div className={cn(fullWidth ? 'w-full' : 'flex justify-center', className)}>
       <div ref={hiddenButtonRef} className="pointer-events-none absolute opacity-0" aria-hidden tabIndex={-1} />
       <button
         type="button"
         disabled={loading}
         onClick={handleClick}
         aria-label="Continue with Google"
-        title="Continue with Google"
         className={cn(
-          'inline-flex h-12 w-12 items-center justify-center rounded-xl border border-gray-300 bg-white shadow-sm transition hover:bg-gray-50 disabled:opacity-70 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800',
+          'inline-flex items-center justify-center gap-3 rounded-[14px] border border-gray-200 bg-white font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 active:scale-[0.99] disabled:opacity-70 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700/80',
+          fullWidth ? 'min-h-12 w-full px-4 text-sm' : 'h-12 w-12',
         )}
       >
-        <GoogleIcon className="h-6 w-6" />
+        <GoogleIcon className="h-5 w-5 shrink-0" />
+        {fullWidth && <span>{loading ? 'Connecting…' : 'Continue with Google'}</span>}
       </button>
     </div>
   )

@@ -20,7 +20,7 @@ import { getMyCampaigns, deleteCampaign } from '../../services/campaignService'
 
 import { formatCurrency, getImageUrl } from '../../lib/utils'
 
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 
 import type { CampaignStatus } from '../../types'
 
@@ -58,7 +58,7 @@ export default function MyCampaignsPage() {
 
   const queryClient = useQueryClient()
 
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
 
   const { data, isLoading } = useQuery({
 
@@ -157,12 +157,18 @@ export default function MyCampaignsPage() {
                   <ProgressBar value={c.progress_percentage} />
 
                   <div className="mt-2 flex justify-between text-sm text-gray-500">
-
                     <span>{formatCurrency(c.raised_amount)} raised</span>
-
-                    <span>{c.days_left} days left</span>
-
+                    <span>
+                      {c.is_in_grace_period
+                        ? `Expired · removes in ${c.grace_days_remaining ?? 0}d`
+                        : `${c.days_left} days left`}
+                    </span>
                   </div>
+                  {c.is_in_grace_period && (
+                    <p className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                      This campaign has expired and will be hidden from public view soon.
+                    </p>
+                  )}
 
                 </div>
 

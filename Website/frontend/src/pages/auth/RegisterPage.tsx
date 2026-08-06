@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { getPostLoginPath } from '@/lib/authUtils'
 import { getErrorMessage } from '@/lib/api'
 import type { RegisterData } from '@/types'
+
 const schema = z.object({
   email: z.string().email('Invalid email'),
   first_name: z.string().min(1, 'First name required'),
@@ -58,14 +59,68 @@ export default function RegisterPage() {
         <AuthDivider />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <Input label={t('auth.firstName')} placeholder="Ahmed" {...register('first_name')} error={errors.first_name?.message} />
-            <Input label={t('auth.lastName')} placeholder="Hassan" {...register('last_name')} error={errors.last_name?.message} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label={t('auth.firstName')}
+              autoComplete="given-name"
+              placeholder="Ahmed"
+              className="min-h-12"
+              {...register('first_name')}
+              error={errors.first_name?.message}
+            />
+            <Input
+              label={t('auth.lastName')}
+              autoComplete="family-name"
+              placeholder="Hassan"
+              className="min-h-12"
+              {...register('last_name')}
+              error={errors.last_name?.message}
+            />
           </div>
-          <Input label={t('auth.email')} type="email" placeholder="you@example.com" {...register('email')} error={errors.email?.message} />
-          <Input label={t('auth.password')} type="password" placeholder="••••••••" {...register('password')} error={errors.password?.message} />
-          <Input label={t('auth.confirmPassword')} type="password" placeholder="••••••••" {...register('password_confirm')} error={errors.password_confirm?.message} />
-          <Button type="submit" fullWidth size="lg" isLoading={isSubmitting} className="mt-2">{t('auth.register')}</Button>
+          <Input
+            label={t('auth.email')}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            className="min-h-12"
+            {...register('email')}
+            error={errors.email?.message}
+          />
+          <Input
+            label={t('auth.password')}
+            type="password"
+            autoComplete="new-password"
+            placeholder="Min. 8 characters"
+            className="min-h-12"
+            {...register('password')}
+            error={errors.password?.message}
+          />
+          <Input
+            label={t('auth.confirmPassword')}
+            type="password"
+            autoComplete="new-password"
+            placeholder="Repeat password"
+            className="min-h-12"
+            {...register('password_confirm')}
+            error={errors.password_confirm?.message}
+          />
+
+          <p className="text-[11px] leading-relaxed text-gray-500 sm:text-xs">
+            By creating an account, you agree to our{' '}
+            <Link to="/terms" className="font-medium text-primary hover:underline">Terms</Link>
+            {' '}and{' '}
+            <Link to="/privacy" className="font-medium text-primary hover:underline">Privacy Policy</Link>.
+          </p>
+
+          <Button
+            type="submit"
+            fullWidth
+            size="lg"
+            isLoading={isSubmitting}
+            className="min-h-12 rounded-[14px] text-base font-semibold shadow-lg shadow-primary/25"
+          >
+            {t('auth.register')}
+          </Button>
         </form>
       </AuthLayout>
     </>

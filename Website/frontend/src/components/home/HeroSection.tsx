@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar from '@/components/campaigns/SearchBar'
 import Button from '@/components/ui/Button'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
 import { getCampaigns, getPublicStats } from '@/services/campaignService'
 import { formatCompactStat } from '@/lib/utils'
@@ -14,7 +14,7 @@ import type { Campaign } from '@/types'
 
 export default function HeroSection() {
   const { t } = useTranslation()
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
   const { isAuthenticated } = useAuth()
   const [activeIndex, setActiveIndex] = useState(0)
 

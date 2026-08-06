@@ -11,7 +11,7 @@ import MarketingPageLayout, { PageCTA } from '@/components/layout/MarketingPageL
 import { MarketingPageError, MarketingPageLoading } from '@/components/layout/MarketingPageStates'
 import Card from '@/components/ui/Card'
 import { cn } from '@/lib/utils'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
 import { getHelpArticles, getSiteSettings } from '@/services/contentService'
 import type { HelpArticleSummary } from '@/types'
@@ -77,7 +77,7 @@ function HelpTopicCard({ topic, onCreateCampaign, isAuthenticated }: {
 export default function HelpPage() {
   const [query, setQuery] = useState('')
   const [activeTag, setActiveTag] = useState('All')
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
   const { isAuthenticated } = useAuth()
 
   const { data: topics, isLoading, isError } = useQuery({

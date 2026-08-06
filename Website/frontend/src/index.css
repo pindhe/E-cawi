@@ -66,12 +66,19 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
-  border-radius: 1rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  border-radius: 1.125rem;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
 }
 
 .dark .glass-card {
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Campaign detail — prevent horizontal overflow on small screens */
+@media (max-width: 768px) {
+  .campaign-detail-root {
+    overflow-x: hidden;
+  }
 }
 
 .gradient-text {

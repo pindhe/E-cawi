@@ -87,7 +87,10 @@ class DonationCreateSerializer(serializers.ModelSerializer):
             return donation
 
         from campaigns.models import Campaign
+        from campaigns.expiry import accepts_donations
         campaign = Campaign.objects.get(pk=campaign_id, status='approved')
+        if not accepts_donations(campaign):
+            raise serializers.ValidationError('This campaign is no longer accepting donations.')
         return Donation.objects.create(
             campaign=campaign,
             donor=user,

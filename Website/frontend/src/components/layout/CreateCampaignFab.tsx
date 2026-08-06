@@ -2,16 +2,17 @@ import { PlusIcon } from '@heroicons/react/24/outline'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
 
 export default function CreateCampaignFab() {
   const { t } = useTranslation()
   const location = useLocation()
   const { isAuthenticated, isLoading } = useAuth()
-  const { openCreateModal } = useCreateCampaignModal()
+  const openCreateModal = useOpenCreateCampaignFromHere()
 
-  const hideOnPage = /^\/campaigns\/[^/]+(\/donate)?$/.test(location.pathname)
+  // Hide only on donate checkout — show on every other page (including campaign detail).
+  const hideOnPage = /\/donate$/.test(location.pathname)
 
   if (isLoading || !isAuthenticated || hideOnPage) return null
 

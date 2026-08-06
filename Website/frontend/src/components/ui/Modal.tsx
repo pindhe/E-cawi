@@ -12,6 +12,7 @@ interface ModalProps {
   children: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   bodyClassName?: string
+  mobileFullscreen?: boolean
 }
 
 export default function Modal({
@@ -23,6 +24,7 @@ export default function Modal({
   children,
   size = 'md',
   bodyClassName,
+  mobileFullscreen = false,
 }: ModalProps) {
   const sizes = {
     sm: 'max-w-md',
@@ -41,7 +43,10 @@ export default function Modal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <div className={cn(
+          'fixed inset-0 z-50 flex items-center justify-center',
+          mobileFullscreen ? 'p-0' : 'p-4 sm:p-6',
+        )}>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -55,13 +60,18 @@ export default function Modal({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }}
             className={cn(
-              'relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-950',
+              'relative flex w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-gray-950',
+              mobileFullscreen
+                ? 'h-full max-h-full rounded-none border-0 md:max-h-[92vh] md:rounded-2xl md:border md:border-white/20 dark:md:border-gray-700'
+                : 'rounded-2xl border border-white/20 max-h-[92vh]',
               sizes[size],
-              'max-h-[92vh]',
             )}
           >
             {(header || title) && (
-              <div className="shrink-0 border-b border-gray-200 bg-gradient-to-r from-primary/5 via-white to-brand-heart/5 px-6 py-5 dark:border-gray-800 dark:from-primary/10 dark:via-gray-950 dark:to-brand-heart/10">
+              <div className={cn(
+                'shrink-0 border-b border-gray-200 bg-gradient-to-r from-primary/5 via-white to-brand-heart/5 dark:border-gray-800 dark:from-primary/10 dark:via-gray-950 dark:to-brand-heart/10',
+                mobileFullscreen ? 'px-4 py-3 safe-top md:px-6 md:py-5' : 'px-6 py-5',
+              )}>
                 {header ?? (
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -82,7 +92,11 @@ export default function Modal({
                 )}
               </div>
             )}
-            <div className={cn('flex-1 overflow-y-auto px-6 py-5', bodyClassName)}>
+            <div className={cn(
+              'flex-1 overflow-y-auto py-5',
+              mobileFullscreen ? 'px-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6' : 'px-6',
+              bodyClassName,
+            )}>
               {children}
             </div>
           </motion.div>

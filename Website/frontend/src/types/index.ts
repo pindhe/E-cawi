@@ -97,6 +97,9 @@ export interface Campaign {
   is_featured: boolean
   donor_count: number
   is_favorited?: boolean
+  is_expired?: boolean
+  is_in_grace_period?: boolean
+  grace_days_remaining?: number
   gallery?: CampaignImage[]
   documents?: CampaignDocument[]
   updates?: CampaignUpdate[]

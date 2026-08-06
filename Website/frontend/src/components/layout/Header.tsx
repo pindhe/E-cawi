@@ -72,7 +72,7 @@ function IconBtn({
       aria-label={label}
       title={label}
       className={cn(
-        'p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary transition-colors',
+        'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-primary dark:text-gray-300 dark:hover:bg-gray-800 md:min-h-0 md:min-w-0 md:p-2',
         className,
       )}
     >
@@ -130,8 +130,8 @@ export default function Header() {
             : 'bg-white/70 dark:bg-gray-950/70 backdrop-blur-md border-b border-transparent',
         )}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 safe-x">
-          <div className="flex items-center justify-between h-14 sm:h-[68px] gap-3 sm:gap-6">
+        <div className="max-w-7xl mx-auto px-3 md:px-6 lg:px-8 safe-x">
+          <div className="flex items-center justify-between h-12 md:h-14 lg:h-[68px] gap-2 md:gap-6">
             <Logo size="md" showTagline={false} className="shrink-0 min-w-0" />
 
             {/* Desktop nav — centered */}
@@ -199,7 +199,7 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setMobileOpen(v => !v)}
-                  className="p-2 rounded-xl text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2.5 text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
                   aria-label="Menu"
                 >
                   {mobileOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}

@@ -9,6 +9,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from core.permissions import IsAdmin, IsCampaignOwnerOrReadOnly
+from .expiry import close_campaigns_past_grace, filter_publicly_visible, is_publicly_visible
 from .models import (
     Campaign, CampaignComment, CampaignDocument, CampaignImage,
     CampaignReport, CampaignUpdate, Category, FavoriteCampaign,
@@ -56,9 +57,13 @@ class CampaignViewSet(viewsets.ModelViewSet):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
+        close_campaigns_past_grace()
         qs = Campaign.objects.select_related('category', 'owner').prefetch_related('gallery')
+        user = self.request.user
+        is_admin = user.is_authenticated and getattr(user, 'role', None) == 'admin'
+
         if self.action == 'list':
-            qs = qs.filter(status=Campaign.Status.APPROVED)
+            qs = filter_publicly_visible(qs)
             section = self.request.query_params.get('section')
             if section == 'featured':
                 qs = qs.filter(is_featured=True)
@@ -70,15 +75,35 @@ class CampaignViewSet(viewsets.ModelViewSet):
                 qs = qs.filter(is_verified=True)
             elif section == 'emergency':
                 qs = qs.filter(is_emergency=True)
-        elif not self.request.user.is_authenticated or not self.request.user.role == 'admin':
-            if self.action in ['retrieve']:
+        elif self.action == 'retrieve':
+            if is_admin:
+                return qs
+            if user.is_authenticated:
+                qs = qs.filter(Q(status=Campaign.Status.APPROVED) | Q(owner=user))
+            else:
                 qs = qs.filter(status=Campaign.Status.APPROVED)
-            elif self.action not in ['my_campaigns']:
+        elif self.action == 'my_campaigns':
+            pass
+        elif not is_admin:
+            if user.is_authenticated:
                 qs = qs.filter(
                     Q(status=Campaign.Status.APPROVED) |
-                    Q(owner=self.request.user) if self.request.user.is_authenticated else Q()
+                    Q(owner=user)
                 )
+            else:
+                qs = qs.filter(status=Campaign.Status.APPROVED)
         return qs
+
+    def get_object(self):
+        obj = super().get_object()
+        user = self.request.user
+        is_admin = user.is_authenticated and getattr(user, 'role', None) == 'admin'
+        is_owner = user.is_authenticated and obj.owner_id == user.id
+        if self.action == 'retrieve' and not is_admin and not is_owner:
+            if not is_publicly_visible(obj):
+                from rest_framework.exceptions import NotFound
+                raise NotFound('Campaign not found.')
+        return obj
 
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -127,7 +152,7 @@ class CampaignViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def favorites(self, request):
         ids = FavoriteCampaign.objects.filter(user=request.user).values_list('campaign_id', flat=True)
-        qs = Campaign.objects.filter(id__in=ids, status=Campaign.Status.APPROVED)
+        qs = filter_publicly_visible(Campaign.objects.filter(id__in=ids))
         page = self.paginate_queryset(qs)
         serializer = CampaignListSerializer(page, many=True, context={'request': request})
         return self.get_paginated_response(serializer.data)
@@ -218,7 +243,8 @@ class PublicStatsView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        approved = Campaign.objects.filter(status=Campaign.Status.APPROVED)
+        close_campaigns_past_grace()
+        approved = filter_publicly_visible(Campaign.objects.all())
         aggregates = approved.aggregate(
             total_raised=Sum('raised_amount'),
             total_donors=Sum('donor_count'),
@@ -237,9 +263,10 @@ class GlobalSearchView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
+        close_campaigns_past_grace()
         q = self.request.query_params.get('q', '')
-        return Campaign.objects.filter(
-            status=Campaign.Status.APPROVED
-        ).filter(
-            Q(title__icontains=q) | Q(description__icontains=q) | Q(city__icontains=q)
+        return filter_publicly_visible(
+            Campaign.objects.filter(
+                Q(title__icontains=q) | Q(description__icontains=q) | Q(city__icontains=q)
+            )
         ).select_related('category', 'owner')[:20]
