@@ -1,6 +1,9 @@
 # ilacaawi East Africa
 
 East Africa crowdfunding platform — all project code lives in the **`Website/`** folder.
+<p align="center">
+  <img src="Screenshot 2026-07-10 173458.png" width="900"/>
+</p>
 
 ## Quick Start
 
