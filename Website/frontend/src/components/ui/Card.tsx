@@ -6,15 +6,16 @@ interface CardProps {
   children: ReactNode
   className?: string
   hover?: boolean
-  padding?: 'none' | 'sm' | 'md' | 'lg'
+  padding?: 'none' | 'xs' | 'sm' | 'md' | 'lg'
   onClick?: () => void
 }
 
 const paddingMap = {
   none: '',
+  xs: 'p-3',
   sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  md: 'p-5 md:p-6',
+  lg: 'p-6 md:p-8',
 }
 
 export default function Card({
@@ -30,7 +31,7 @@ export default function Card({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       className={cn(
-        'glass-card',
+        'glass-card rounded-[18px]',
         hover && 'glass-card-hover cursor-pointer',
         paddingMap[padding],
         className,

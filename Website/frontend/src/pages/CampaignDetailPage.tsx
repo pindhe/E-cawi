@@ -27,7 +27,7 @@ import ImageLightbox from '../components/ui/ImageLightbox'
 import CampaignDonateCard from '../components/campaigns/CampaignDonateCard'
 import FundingProgressCard from '../components/campaigns/FundingProgressCard'
 import { getCampaign, addComment, reportCampaign } from '../services/campaignService'
-import { formatCurrency, formatDate, formatRelativeTime, getImageUrl, getCampaignHeroImage, cn } from '../lib/utils'
+import { formatCurrency, formatDate, formatRelativeTime, formatCompactStat, getImageUrl, getCampaignHeroImage, cn } from '../lib/utils'
 import { useAuth } from '../contexts/AuthContext'
 import type { UserPublic } from '../types'
 
@@ -83,45 +83,82 @@ export default function CampaignDetailPage() {
   return (
     <>
       <SEOHead title={campaign.title} description={campaign.description} />
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:pb-8 pb-28">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-sm text-gray-500">
+      <div className={cn(
+        'mx-auto w-full max-w-7xl min-w-0 px-3 py-3 md:px-6 md:py-6 lg:py-8',
+        canDonate ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-8' : 'pb-4 safe-bottom md:pb-8',
+      )}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 md:space-y-5">
+          {/* Breadcrumb — hidden on small mobile */}
+          <nav className="hidden items-center gap-1 text-xs text-gray-500 sm:flex md:text-sm">
             <Link to="/" className="hover:text-primary transition-colors">Home</Link>
-            <ChevronRightIcon className="h-4 w-4" />
+            <ChevronRightIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
             <Link to="/search" className="hover:text-primary transition-colors">Campaigns</Link>
-            <ChevronRightIcon className="h-4 w-4" />
-            <span className="max-w-[200px] truncate font-medium text-gray-900 dark:text-white sm:max-w-none">
+            <ChevronRightIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
+            <span className="max-w-[160px] truncate font-medium text-gray-900 dark:text-white md:max-w-none">
               {campaign.title}
             </span>
           </nav>
 
           {campaign.status === 'pending' && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-100">
-              <ClockIcon className="mt-0.5 h-5 w-5 shrink-0" />
+            <div className="flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 md:gap-3 md:px-4 md:py-3 md:text-sm dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-100">
+              <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 md:h-5 md:w-5" />
               <p>This campaign is awaiting admin approval. Donations will open once it is verified and published.</p>
             </div>
           )}
 
-          {/* Hero — click to view full image */}
-          <button
-            type="button"
-            className="group relative block h-56 w-full cursor-zoom-in overflow-hidden rounded-2xl shadow-xl sm:h-72 lg:h-80"
-            onClick={() => setLightbox({ src: heroImage, alt: campaign.title, caption: campaign.title })}
-            aria-label={`View full image for ${campaign.title}`}
-          >
-            <img
-              src={heroImage}
-              alt={campaign.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
-            <span className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-              <ArrowsPointingOutIcon className="h-4 w-4" />
-              View full
-            </span>
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 p-5 text-left text-white sm:p-7">
-              <div className="mb-3 flex flex-wrap gap-2">
+          {/* Hero — compact on mobile */}
+          <div>
+            <button
+              type="button"
+              className="group relative block h-[200px] w-full cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_4px_20px_rgba(0,0,0,0.12)] md:h-64 lg:h-72"
+              onClick={() => setLightbox({ src: heroImage, alt: campaign.title, caption: campaign.title })}
+              aria-label={`View full image for ${campaign.title}`}
+            >
+              <img
+                src={heroImage}
+                alt={campaign.title}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent md:from-black/85 md:via-black/40" />
+              <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm md:right-4 md:top-4 md:gap-1.5 md:px-3 md:py-1.5 md:text-xs lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
+                <ArrowsPointingOutIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                View full
+              </span>
+              {/* Desktop overlay title */}
+              <div className="pointer-events-none absolute bottom-0 left-0 right-0 hidden p-5 text-left text-white md:block md:p-7">
+                <div className="mb-2 flex flex-wrap gap-2">
+                  {campaign.is_verified && (
+                    <Badge variant="success">
+                      <CheckBadgeIcon className="h-3 w-3" /> {t('campaign.verified')}
+                    </Badge>
+                  )}
+                  {campaign.is_emergency && <Badge variant="danger">{t('campaign.emergency')}</Badge>}
+                  {campaign.is_featured && <Badge variant="accent">Featured</Badge>}
+                  {campaign.status === 'pending' && <Badge variant="accent">Pending Review</Badge>}
+                </div>
+                <h1 className="text-2xl font-bold leading-tight lg:text-4xl">
+                  {campaign.title}
+                </h1>
+                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-white/85">
+                  <span className="flex items-center gap-1.5">
+                    <MapPinIcon className="h-4 w-4" />
+                    {campaign.city ? `${campaign.city}, ${campaign.location}` : campaign.location}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <UserGroupIcon className="h-4 w-4" />
+                    {campaign.donor_count} {t('campaign.donors')}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <ClockIcon className="h-4 w-4" />
+                    {campaign.days_left} {t('campaign.daysLeft')}
+                  </span>
+                </div>
+              </div>
+            </button>
+
+            {/* Mobile title block — below hero for readability */}
+            <div className="mt-2.5 md:hidden">
+              <div className="mb-1.5 flex flex-wrap gap-1.5">
                 {campaign.is_verified && (
                   <Badge variant="success">
                     <CheckBadgeIcon className="h-3 w-3" /> {t('campaign.verified')}
@@ -129,57 +166,48 @@ export default function CampaignDetailPage() {
                 )}
                 {campaign.is_emergency && <Badge variant="danger">{t('campaign.emergency')}</Badge>}
                 {campaign.is_featured && <Badge variant="accent">Featured</Badge>}
-                {campaign.status === 'pending' && <Badge variant="accent">Pending Review</Badge>}
+                {campaign.status === 'pending' && <Badge variant="accent">Pending</Badge>}
               </div>
-              <h1 className="text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl">
+              <h1 className="text-lg font-bold leading-snug text-gray-900 dark:text-white">
                 {campaign.title}
               </h1>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
-                <span className="flex items-center gap-1.5">
-                  <MapPinIcon className="h-4 w-4" />
-                  {campaign.city ? `${campaign.city}, ${campaign.location}` : campaign.location}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <UserGroupIcon className="h-4 w-4" />
-                  {campaign.donor_count} {t('campaign.donors')}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <ClockIcon className="h-4 w-4" />
-                  {campaign.days_left} {t('campaign.daysLeft')}
-                </span>
-              </div>
+              {(campaign.city || campaign.location) && (
+                <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                  <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{campaign.city ? `${campaign.city}, ${campaign.location}` : campaign.location}</span>
+                </p>
+              )}
             </div>
-          </button>
-
-          {/* Mobile donate card — visible without scrolling */}
-          <div className="lg:hidden">
-            <CampaignDonateCard
-              campaign={campaign}
-              slug={slug!}
-              onReport={() => setReportOpen(true)}
-              compact
-            />
           </div>
 
-          <div className="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
+          <div className="grid min-w-0 items-start gap-3 md:gap-5 lg:grid-cols-3 lg:gap-8">
             {/* Main column */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Funding stats */}
-              <FundingProgressCard campaign={campaign} />
+            <div className="min-w-0 space-y-3 md:space-y-5 lg:col-span-2">
+              <FundingProgressCard
+                campaign={campaign}
+                actions={
+                  <CampaignDonateCard
+                    campaign={campaign}
+                    slug={slug!}
+                    onReport={() => setReportOpen(true)}
+                    compact
+                  />
+                }
+              />
 
               {/* Story */}
-              <Card>
+              <Card padding="sm" className="sm:!p-6">
                 <SectionTitle icon={DocumentIcon} title="Campaign Story" />
                 {campaign.description && campaign.description !== campaign.story && (
-                  <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">Summary</p>
-                    <p className="leading-relaxed text-gray-700 dark:text-gray-300 break-words">
+                  <div className="mb-4 rounded-xl border border-primary/20 bg-primary/5 px-3 py-3 sm:mb-5 sm:px-4">
+                    <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-primary">Summary</p>
+                    <p className="text-sm leading-relaxed text-gray-700 break-words dark:text-gray-300 sm:text-base">
                       {campaign.description}
                     </p>
                   </div>
                 )}
                 {storyText ? (
-                  <p className="whitespace-pre-wrap break-words leading-relaxed text-gray-700 dark:text-gray-300">
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700 dark:text-gray-300 sm:text-base">
                     {storyText}
                   </p>
                 ) : (
@@ -257,7 +285,7 @@ export default function CampaignDetailPage() {
               <Card>
                 <SectionTitle title="Comments" subtitle={`${campaign.comments?.length ?? 0} comments`} />
                 {isAuthenticated ? (
-                  <div className="mb-5 flex gap-2">
+                  <div className="mb-5 flex flex-col gap-2 sm:flex-row">
                     <Textarea
                       value={comment}
                       onChange={e => setComment(e.target.value)}
@@ -268,7 +296,7 @@ export default function CampaignDetailPage() {
                       onClick={() => commentMutation.mutate()}
                       isLoading={commentMutation.isPending}
                       disabled={!comment.trim()}
-                      className="self-end"
+                      className="w-full sm:w-auto sm:self-end"
                     >
                       Post
                     </Button>
@@ -362,14 +390,21 @@ export default function CampaignDetailPage() {
 
       {/* Mobile sticky donate bar */}
       {canDonate && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200/90 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.12)] backdrop-blur-md lg:hidden dark:border-gray-800 dark:bg-gray-950/95">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-gray-500">{campaign.progress_percentage}% funded</p>
-              <p className="truncate font-bold text-primary">{formatCurrency(campaign.raised_amount)} raised</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                {campaign.progress_percentage}% funded
+              </p>
+              <p className="text-base font-bold text-primary">
+                {formatCompactStat(campaign.raised_amount, 'currency')}
+                <span className="ml-1 text-sm font-normal text-gray-500">raised</span>
+              </p>
             </div>
             <Link to={`/campaigns/${slug}/donate`} className="shrink-0">
-              <Button size="md">{t('campaign.donate')}</Button>
+              <Button size="md" className="min-w-[7.5rem] shadow-lg shadow-primary/20">
+                {t('campaign.donate')}
+              </Button>
             </Link>
           </div>
         </div>
