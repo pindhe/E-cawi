@@ -107,8 +107,21 @@ class ContactCreateView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        submission = serializer.save()
+
+        try:
+            from content.services import handle_contact_submission
+            handle_contact_submission(submission)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception('Contact email notification failed')
+
         return Response(
-            {'message': 'Thank you! Your message has been received. We will respond within 24 hours.'},
+            {
+                'message': (
+                    'Thank you! Your message has been received. '
+                    'A confirmation was sent to your email — we will respond within 24 hours.'
+                ),
+            },
             status=status.HTTP_201_CREATED,
         )

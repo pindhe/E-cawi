@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import GoogleIcon from '@/components/ui/GoogleIcon'
+import { getErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
 import * as authService from '@/services/authService'
@@ -65,8 +66,8 @@ export default function GoogleLoginButton({ className }: GoogleLoginButtonProps)
             toast.success('Signed in with Google')
             const me = await authService.getMe()
             window.location.href = getPostLoginPath(me)
-          } catch {
-            toast.error('Google sign-in failed')
+          } catch (err) {
+            toast.error(getErrorMessage(err) || 'Google sign-in failed')
           } finally {
             setLoading(false)
           }

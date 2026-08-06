@@ -126,7 +126,7 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/hour',
+        'anon': '1000/hour' if DEBUG else '100/hour',
         'user': '1000/hour',
     },
 }
@@ -148,6 +148,7 @@ EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ilacaawi <noreply@caawi.so>')
+CONTACT_NOTIFY_EMAIL = config('CONTACT_NOTIFY_EMAIL', default='kharash420@gmail.com')
 
 # Security
 SECURE_BROWSER_XSS_FILTER = True

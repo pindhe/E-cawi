@@ -12,7 +12,7 @@ class Command(BaseCommand):
         self.stdout.write('Seeding content...')
 
         settings_obj = SiteSettings.load()
-        settings_obj.support_email = 'support@caawi.so'
+        settings_obj.support_email = 'kharash420@gmail.com'
         settings_obj.support_phone = '+252 63 456 7890'
         settings_obj.office_address = 'Hargeisa, East Africa'
         settings_obj.office_label = 'ilacaawi Headquarters'

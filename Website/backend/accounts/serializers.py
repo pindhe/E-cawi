@@ -7,6 +7,7 @@ User = get_user_model()
 
 class UserSerializer(serializers.ModelSerializer):
     full_name = serializers.ReadOnlyField()
+    has_password = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -14,9 +15,12 @@ class UserSerializer(serializers.ModelSerializer):
             'id', 'email', 'username', 'first_name', 'last_name', 'full_name',
             'phone', 'role', 'status', 'avatar', 'city', 'bio', 'is_verified',
             'email_verified', 'zaad_number', 'edahab_number', 'bank_account',
-            'created_at',
+            'sms_notifications', 'email_notifications', 'has_password', 'created_at',
         ]
-        read_only_fields = ['id', 'role', 'status', 'is_verified', 'email_verified', 'created_at']
+        read_only_fields = ['id', 'role', 'status', 'is_verified', 'email_verified', 'has_password', 'created_at']
+
+    def get_has_password(self, obj):
+        return obj.has_usable_password()
 
 
 class UserPublicSerializer(serializers.ModelSerializer):

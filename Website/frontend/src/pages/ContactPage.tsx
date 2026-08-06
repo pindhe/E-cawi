@@ -134,7 +134,7 @@ export default function ContactPage() {
                 <CheckCircleIcon className="h-16 w-16 text-green-500" />
                 <h2 className="mt-4 text-xl font-bold">Message Sent!</h2>
                 <p className="mt-2 max-w-sm text-sm text-gray-600 dark:text-gray-400">
-                  Thank you for reaching out. Our team will respond to your email within 24 hours on business days.
+                  Thank you for reaching out. A confirmation email was sent to you, and our team will respond within 24 hours on business days.
                 </p>
                 <Button className="mt-6" onClick={() => { mutation.reset(); reset() }}>
                   Send Another Message

@@ -26,6 +26,8 @@ class User(AbstractUser):
     edahab_number = models.CharField(max_length=20, blank=True)
     bank_account = models.CharField(max_length=50, blank=True)
     google_id = models.CharField(max_length=255, blank=True, null=True, unique=True)
+    sms_notifications = models.BooleanField(default=True)
+    email_notifications = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

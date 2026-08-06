@@ -76,8 +76,12 @@ def generate_invoice_for_payment(self, payment_id: str):
 def send_payment_success_email(payment_id: str):
     from payments.models import Payment
     try:
-        payment = Payment.objects.select_related('order', 'donation__campaign').get(pk=payment_id)
+        payment = Payment.objects.select_related('order', 'donation__campaign', 'donation__donor').get(pk=payment_id)
     except Payment.DoesNotExist:
+        return
+
+    donor = payment.donation.donor if payment.donation_id else None
+    if donor is not None and not donor.email_notifications:
         return
 
     email = payment.email or (payment.order.customer_email if payment.order_id else '')
@@ -106,8 +110,12 @@ def send_payment_success_email(payment_id: str):
 def send_payment_failed_email(payment_id: str, reason: str = ''):
     from payments.models import Payment
     try:
-        payment = Payment.objects.select_related('order').get(pk=payment_id)
+        payment = Payment.objects.select_related('order', 'donation__donor').get(pk=payment_id)
     except Payment.DoesNotExist:
+        return
+
+    donor = payment.donation.donor if payment.donation_id else None
+    if donor is not None and not donor.email_notifications:
         return
 
     email = payment.email or (payment.order.customer_email if payment.order_id else '')
@@ -147,9 +155,14 @@ def send_payment_success_sms(payment_id: str):
     from payments.models import Payment
     from payments.services.sms_service import send_sms
     try:
-        payment = Payment.objects.get(pk=payment_id)
+        payment = Payment.objects.select_related('donation__donor').get(pk=payment_id)
     except Payment.DoesNotExist:
         return
+
+    donor = payment.donation.donor if payment.donation_id else None
+    if donor is not None and not donor.sms_notifications:
+        return
+
     if payment.phone_number:
         send_sms(
             payment.phone_number,
@@ -162,9 +175,14 @@ def send_payment_failed_sms(payment_id: str):
     from payments.models import Payment
     from payments.services.sms_service import send_sms
     try:
-        payment = Payment.objects.get(pk=payment_id)
+        payment = Payment.objects.select_related('donation__donor').get(pk=payment_id)
     except Payment.DoesNotExist:
         return
+
+    donor = payment.donation.donor if payment.donation_id else None
+    if donor is not None and not donor.sms_notifications:
+        return
+
     if payment.phone_number:
         send_sms(payment.phone_number, f'ilacaawi: Payment failed. Ref: {payment.reference}')
 

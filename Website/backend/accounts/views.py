@@ -2,6 +2,7 @@ import random
 import string
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework import generics, permissions, status
@@ -9,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .auth_views import LoginRateThrottle
 from .models import OTPVerification, NewsletterSubscription
 from .serializers import (
     ChangePasswordSerializer,
@@ -133,21 +135,50 @@ class VerifyEmailView(APIView):
 
 class GoogleAuthView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [] if settings.DEBUG else [LoginRateThrottle]
 
     def post(self, request):
         serializer = GoogleAuthSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        user, created = User.objects.get_or_create(
-            google_id=data['google_id'],
-            defaults={
-                'email': data['email'],
-                'username': data['email'].split('@')[0] + data['google_id'][:4],
-                'first_name': data.get('first_name', ''),
-                'last_name': data.get('last_name', ''),
-                'email_verified': True,
-            }
-        )
+        google_id = data['google_id']
+        email = data['email'].strip().lower()
+
+        user = User.objects.filter(google_id=google_id).first()
+        created = False
+
+        if user is None:
+            user = User.objects.filter(email__iexact=email).first()
+            if user is not None:
+                if user.google_id and user.google_id != google_id:
+                    return Response(
+                        {'detail': 'This email is already linked to a different Google account.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                user.google_id = google_id
+                user.email_verified = True
+                if data.get('first_name') and not user.first_name:
+                    user.first_name = data['first_name']
+                if data.get('last_name') and not user.last_name:
+                    user.last_name = data['last_name']
+                user.save(update_fields=['google_id', 'email_verified', 'first_name', 'last_name'])
+            else:
+                base_username = email.split('@')[0]
+                username = base_username
+                suffix = 1
+                while User.objects.filter(username=username).exists():
+                    username = f'{base_username}{suffix}'
+                    suffix += 1
+                user = User.objects.create(
+                    google_id=google_id,
+                    email=email,
+                    username=username,
+                    first_name=data.get('first_name', ''),
+                    last_name=data.get('last_name', ''),
+                    email_verified=True,
+                )
+                created = True
+
         if user.status == User.Status.BANNED:
             return Response({'detail': 'Account banned.'}, status=status.HTTP_403_FORBIDDEN)
         tokens = get_tokens_for_user(user)

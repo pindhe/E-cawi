@@ -14,6 +14,7 @@ import Input from '@/components/ui/Input'
 import ProgressBar from '@/components/ui/ProgressBar'
 import CheckoutStepper, { CHECKOUT_STEPS } from '@/components/donate/CheckoutStepper'
 import PaymentMethodSelector, { PAYMENT_METHODS } from '@/components/donate/PaymentMethodSelector'
+import DonationNotificationPreview from '@/components/donate/DonationNotificationPreview'
 import { useAuth } from '@/contexts/AuthContext'
 import { getCampaign } from '@/services/campaignService'
 import { createDonation } from '@/services/donationService'
@@ -39,11 +40,18 @@ export default function DonatePage() {
   const [receipt, setReceipt] = useState<string | null>(null)
   const [paymentPending, setPaymentPending] = useState(false)
   const [pendingMessage, setPendingMessage] = useState('')
+  const [guestName, setGuestName] = useState('')
+  const [guestEmail, setGuestEmail] = useState('')
 
   const donorInfo = useMemo(() => ({
-    customer_name: user?.full_name || `${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim() || 'Guest Donor',
-    customer_email: user?.email || 'guest@caawi.so',
-  }), [user])
+    customer_name: user
+      ? (user.full_name || `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || 'Donor')
+      : (guestName.trim() || 'Guest Donor'),
+    customer_email: user?.email || guestEmail.trim(),
+  }), [user, guestName, guestEmail])
+
+  const sendEmailNotification = user ? (user.email_notifications ?? true) : true
+  const sendSmsNotification = user ? (user.sms_notifications ?? true) : true
 
   useEffect(() => {
     if (user?.phone) setPaymentPhone(user.phone)
@@ -64,6 +72,14 @@ export default function DonatePage() {
     if (paymentPhone.replace(/\D/g, '').length < 7) return 'Enter a valid phone number'
     return undefined
   }, [paymentPhone, paymentMethod])
+
+  const guestEmailError = useMemo(() => {
+    if (user) return undefined
+    const email = guestEmail.trim()
+    if (!email) return 'Email is required for guest donations'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Enter a valid email address'
+    return undefined
+  }, [user, guestEmail])
 
   const donationMutation = useMutation({
     mutationFn: () => createDonation({
@@ -122,6 +138,10 @@ export default function DonatePage() {
   })
 
   const handleDonate = () => {
+    if (guestEmailError) {
+      toast.error(guestEmailError)
+      return
+    }
     if (phoneError) {
       toast.error(phoneError)
       return
@@ -175,6 +195,16 @@ export default function DonatePage() {
                     <span className="font-medium">{selectedMethod.label}</span>
                   </div>
                 )}
+              </div>
+              <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
+                <DonationNotificationPreview
+                  email={donorInfo.customer_email}
+                  phone={paymentPhone}
+                  sendEmail={sendEmailNotification}
+                  sendSms={sendSmsNotification}
+                  isGuest={!user}
+                  compact
+                />
               </div>
             </Card>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -314,6 +344,44 @@ export default function DonatePage() {
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-6"
               >
+                {!user && (
+                  <div className="space-y-4 rounded-2xl border border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-900/50">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white">Guest checkout</p>
+                    <Input
+                      label="Your name"
+                      placeholder="Full name"
+                      value={guestName}
+                      onChange={e => setGuestName(e.target.value)}
+                    />
+                    <Input
+                      label="Email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={guestEmail}
+                      onChange={e => setGuestEmail(e.target.value)}
+                      error={guestEmailError}
+                      required
+                    />
+                    <DonationNotificationPreview
+                      email={guestEmail}
+                      phone={paymentPhone}
+                      sendEmail
+                      sendSms
+                      isGuest
+                    />
+                  </div>
+                )}
+
+                {user && (
+                  <DonationNotificationPreview
+                    email={donorInfo.customer_email}
+                    phone={paymentPhone}
+                    sendEmail={sendEmailNotification}
+                    sendSms={sendSmsNotification}
+                    isGuest={false}
+                  />
+                )}
+
                 <PaymentMethodSelector
                   phase="form"
                   value={paymentMethod}
@@ -326,7 +394,7 @@ export default function DonatePage() {
                   onContinue={handleDonate}
                   continueLabel="Pay Now"
                   isLoading={donationMutation.isPending}
-                  disabled={!campaign || isLoading || !!phoneError}
+                  disabled={!campaign || isLoading || !!phoneError || !!guestEmailError}
                   paymentPending={paymentPending}
                   pendingMessage={pendingMessage}
                   walletCheckout={campaign ? {

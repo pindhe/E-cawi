@@ -16,6 +16,9 @@ export interface User {
   zaad_number?: string
   edahab_number?: string
   bank_account?: string
+  sms_notifications?: boolean
+  email_notifications?: boolean
+  has_password?: boolean
   created_at: string
   updated_at?: string
 }
