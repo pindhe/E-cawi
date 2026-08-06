@@ -14,12 +14,12 @@ import SearchBar from '@/components/campaigns/SearchBar'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
 import Pagination from '@/components/ui/Pagination'
-import { getCampaigns, getCategories } from '@/services/campaignService'
-import { cn, getCategoryColor } from '@/lib/utils'
+import { getCampaigns } from '@/services/campaignService'
+import { cn } from '@/lib/utils'
 import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { COMMUNITY_BG_PRIMARY } from '@/assets/communityImages'
-import type { CampaignFilters, Category } from '@/types'
+import type { CampaignFilters } from '@/types'
 
 const PAGE_SIZE = 9
 
@@ -39,11 +39,6 @@ const sortOptions = [
   { value: '-donor_count', label: 'Most Popular' },
   { value: '-raised_amount', label: 'Most Raised' },
 ]
-
-const categoryIcons: Record<string, string> = {
-  medical: '🏥', education: '📚', emergency: '🚨', family: '👨‍👩‍👧',
-  mosque: '🕌', business: '💼', orphan: '👶', community: '🤝',
-}
 
 function FilterChip({
   label,
@@ -88,13 +83,11 @@ function SidebarFilters({
   params,
   setParam,
   clearFilters,
-  categories,
   hasActiveFilters,
 }: {
   params: URLSearchParams
   setParam: (key: string, value: string | null) => void
   clearFilters: () => void
-  categories: Category[]
   hasActiveFilters: boolean
 }) {
   return (
@@ -161,42 +154,6 @@ function SidebarFilters({
           })}
         </div>
       </div>
-
-      <div>
-        <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-gray-500">Category</label>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setParam('category', null)}
-            className={cn(
-              'rounded-full px-3 py-1.5 text-xs font-semibold transition',
-              !params.get('category')
-                ? 'bg-primary text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400',
-            )}
-          >
-            All
-          </button>
-          {categories.map(cat => {
-            const active = params.get('category') === cat.slug
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setParam('category', active ? null : cat.slug)}
-                className={cn(
-                  'rounded-full px-3 py-1.5 text-xs font-semibold transition',
-                  active
-                    ? 'bg-primary text-white'
-                    : `${getCategoryColor(cat.slug)} hover:opacity-80`,
-                )}
-              >
-                {cat.name}
-              </button>
-            )
-          })}
-        </div>
-      </div>
     </div>
   )
 }
@@ -209,14 +166,12 @@ export default function SearchPage() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   const q = params.get('q') || ''
-  const category = params.get('category') || ''
   const ordering = params.get('ordering') || ''
   const city = params.get('city') || ''
   const page = Math.max(1, Number(params.get('page') || 1))
 
   const filters: CampaignFilters = { page, page_size: PAGE_SIZE }
   if (q) filters.search = q
-  if (category) filters.category = category
   if (ordering) filters.ordering = ordering
   if (city) filters.city = city
   if (params.get('emergency') === 'true') filters.emergency = true
@@ -227,8 +182,6 @@ export default function SearchPage() {
     queryKey: ['search', filters],
     queryFn: () => getCampaigns(filters),
   })
-
-  const { data: categories = [] } = useQuery({ queryKey: ['categories'], queryFn: getCategories })
 
   const totalCount = campaigns?.count ?? 0
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
@@ -249,10 +202,6 @@ export default function SearchPage() {
 
   const activeFilters = useMemo(() => {
     const tags: { key: string; label: string }[] = []
-    if (category) {
-      const cat = categories.find(c => c.slug === category)
-      tags.push({ key: 'category', label: cat?.name ?? category })
-    }
     if (city) tags.push({ key: 'city', label: city })
     if (params.get('verified') === 'true') tags.push({ key: 'verified', label: 'Verified' })
     if (params.get('emergency') === 'true') tags.push({ key: 'emergency', label: 'Emergency' })
@@ -262,7 +211,7 @@ export default function SearchPage() {
       if (sort) tags.push({ key: 'ordering', label: sort.label })
     }
     return tags
-  }, [category, city, ordering, params, categories])
+  }, [city, ordering, params])
 
   const hasActiveFilters = activeFilters.length > 0
 
@@ -289,7 +238,7 @@ export default function SearchPage() {
               {t('nav.campaigns')}
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">
-              Discover verified campaigns across East Africa. Filter by category, city, or cause type.
+              Discover verified campaigns across East Africa. Filter by city or campaign type.
             </p>
             <div className="mt-8 max-w-2xl [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900">
               <SearchBar defaultValue={q} syncUrl />
@@ -331,44 +280,6 @@ export default function SearchPage() {
         <div className="h-1 bg-gradient-to-r from-primary via-brand-heart to-secondary" aria-hidden />
       </section>
 
-      {/* Categories strip */}
-      {categories.length > 0 && (
-        <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
-          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-max gap-2">
-              <button
-                type="button"
-                onClick={() => setParam('category', null)}
-                className={cn(
-                  'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition',
-                  !category
-                    ? 'bg-primary text-white shadow-md shadow-primary/20'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400',
-                )}
-              >
-                All Categories
-              </button>
-              {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setParam('category', category === cat.slug ? null : cat.slug)}
-                  className={cn(
-                    'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition whitespace-nowrap',
-                    category === cat.slug
-                      ? 'bg-primary text-white shadow-md shadow-primary/20'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400',
-                  )}
-                >
-                  <span>{categoryIcons[cat.slug] || '📋'}</span>
-                  {cat.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <div className="grid gap-8 lg:grid-cols-4">
           {/* Desktop sidebar */}
@@ -378,7 +289,6 @@ export default function SearchPage() {
                 params={params}
                 setParam={setParam}
                 clearFilters={clearFilters}
-                categories={categories}
                 hasActiveFilters={hasActiveFilters}
               />
             </div>
@@ -494,7 +404,6 @@ export default function SearchPage() {
                 clearFilters()
                 setMobileFiltersOpen(false)
               }}
-              categories={categories}
               hasActiveFilters={hasActiveFilters}
             />
             <Button fullWidth className="mt-8" onClick={() => setMobileFiltersOpen(false)}>

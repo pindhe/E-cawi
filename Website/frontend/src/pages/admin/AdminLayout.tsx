@@ -12,9 +12,12 @@ import {
   SunIcon,
   MoonIcon,
   PlusIcon,
+  ClockIcon,
+  PresentationChartLineIcon,
 } from '@heroicons/react/24/outline'
 import Logo from '@/components/ui/Logo'
 import Button from '@/components/ui/Button'
+import ExportReportButtons from '@/components/admin/ExportReportButtons'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTheme } from '@/contexts/ThemeContext'
 import { isAdminUser } from '@/lib/authUtils'
@@ -22,9 +25,10 @@ import { cn } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { getDashboardStats } from '@/services/adminService'
 
-const links = [
+const mainLinks = [
   { to: '/admin', icon: ChartBarIcon, label: 'Dashboard', exact: true },
   { to: '/admin/campaigns', icon: MegaphoneIcon, label: 'Campaigns' },
+  { to: '/admin/campaigns/create', icon: PlusIcon, label: 'Create Campaign' },
   { to: '/admin/users', icon: UsersIcon, label: 'Users' },
 ]
 
@@ -33,6 +37,47 @@ const pageTitles: Record<string, string> = {
   '/admin/campaigns': 'Campaign Management',
   '/admin/campaigns/create': 'Create Campaign',
   '/admin/users': 'User Management',
+  '/admin/reports': 'Analytics & Reports',
+}
+
+function SidebarLink({
+  to,
+  icon: Icon,
+  label,
+  active,
+  badge,
+  onNavigate,
+}: {
+  to: string
+  icon: typeof ChartBarIcon
+  label: string
+  active: boolean
+  badge?: number
+  onNavigate: () => void
+}) {
+  return (
+    <Link
+      to={to}
+      onClick={onNavigate}
+      className={cn(
+        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all',
+        active
+          ? 'bg-primary text-white shadow-lg shadow-primary/25'
+          : 'text-slate-300 hover:bg-white/10 hover:text-white',
+      )}
+    >
+      <Icon className="h-5 w-5 shrink-0" />
+      <span className="flex-1">{label}</span>
+      {badge != null && badge > 0 && (
+        <span className={cn(
+          'flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold',
+          active ? 'bg-white text-primary' : 'bg-orange-500 text-white',
+        )}>
+          {badge}
+        </span>
+      )}
+    </Link>
+  )
 }
 
 export default function AdminLayout() {
@@ -61,9 +106,24 @@ export default function AdminLayout() {
 
   const pageTitle = pageTitles[location.pathname] ?? 'Admin'
   const showCreateCampaign = location.pathname.startsWith('/admin/campaigns')
+  const isPendingView = location.pathname === '/admin/campaigns' && new URLSearchParams(location.search).get('status') === 'pending'
   const initials = user?.full_name
     ? user.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
     : 'AD'
+
+  const closeSidebar = () => setSidebarOpen(false)
+
+  const isLinkActive = (to: string, exact?: boolean) => {
+    if (to.includes('?')) {
+      const [path, query] = to.split('?')
+      return location.pathname === path && location.search.includes(query)
+    }
+    if (to === '/admin/campaigns') {
+      return location.pathname === '/admin/campaigns'
+    }
+    if (exact) return location.pathname === to
+    return location.pathname === to || location.pathname.startsWith(`${to}/`)
+  }
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -75,40 +135,52 @@ export default function AdminLayout() {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {links.map(link => {
-          const active = link.exact ? location.pathname === link.to : location.pathname.startsWith(link.to)
-          return (
-            <Link
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Management</p>
+          {mainLinks.map(link => (
+            <SidebarLink
               key={link.to}
               to={link.to}
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all',
-                active
-                  ? 'bg-primary text-white shadow-lg shadow-primary/25'
-                  : 'text-slate-300 hover:bg-white/10 hover:text-white',
-              )}
-            >
-              <link.icon className="h-5 w-5 shrink-0" />
-              <span className="flex-1">{link.label}</span>
-              {link.to === '/admin/campaigns' && pendingCount > 0 && (
-                <span className={cn(
-                  'flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold',
-                  active ? 'bg-white text-primary' : 'bg-orange-500 text-white',
-                )}>
-                  {pendingCount}
-                </span>
-              )}
-            </Link>
-          )
-        })}
+              icon={link.icon}
+              label={link.label}
+              active={isLinkActive(link.to, link.exact)}
+              badge={link.to === '/admin/campaigns' ? pendingCount : undefined}
+              onNavigate={closeSidebar}
+            />
+          ))}
+          {pendingCount > 0 && (
+            <SidebarLink
+              to="/admin/campaigns?status=pending"
+              icon={ClockIcon}
+              label="Pending Review"
+              active={isPendingView}
+              badge={pendingCount}
+              onNavigate={closeSidebar}
+            />
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Reports</p>
+          <SidebarLink
+            to="/admin/reports"
+            icon={PresentationChartLineIcon}
+            label="Analytics"
+            active={isLinkActive('/admin/reports')}
+            onNavigate={closeSidebar}
+          />
+          <div className="flex items-center justify-between px-3 py-1">
+            <span className="text-xs text-slate-500">Export</span>
+            <ExportReportButtons size="sm" layout="row" />
+          </div>
+        </div>
       </nav>
 
       <div className="space-y-1 border-t border-white/10 p-3">
         <Link
           to="/"
-          onClick={() => setSidebarOpen(false)}
+          onClick={closeSidebar}
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
         >
           <HomeIcon className="h-5 w-5" />

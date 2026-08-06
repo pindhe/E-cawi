@@ -64,6 +64,8 @@ export default function MobileWalletCheckoutForm({
   const [maskedPhone, setMaskedPhone] = useState('')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastValidatedRef = useRef('')
+  const onValidatedRef = useRef(onValidated)
+  onValidatedRef.current = onValidated
 
   const digits = phone.replace(/\D/g, '')
 
@@ -86,26 +88,32 @@ export default function MobileWalletCheckoutForm({
       setMessage(result.message)
       setMaskedPhone(result.masked_phone)
       lastValidatedRef.current = clean
-      onValidated(result.session_id, result.masked_phone)
+      onValidatedRef.current(result.session_id, result.masked_phone)
     } else {
       setStatus('invalid')
       setMessage(result.message)
       setMaskedPhone('')
       lastValidatedRef.current = ''
     }
-  }, [provider, onValidated])
+  }, [provider])
 
+  // Reset validation only when the phone number changes
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current)
     lastValidatedRef.current = ''
     setStatus('idle')
     setMessage('')
     setMaskedPhone('')
+  }, [phone])
+
+  // Debounced validate — skip while PIN modal is open to avoid new sessions clearing PIN
+  useEffect(() => {
+    if (pinModalOpen) return undefined
+    if (debounceRef.current) clearTimeout(debounceRef.current)
     if (digits.length >= 9) {
       debounceRef.current = setTimeout(() => validate(phone), 600)
     }
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
-  }, [phone, validate, digits.length])
+  }, [phone, digits.length, pinModalOpen, validate])
 
   return (
     <div className="mx-auto max-w-md space-y-6">

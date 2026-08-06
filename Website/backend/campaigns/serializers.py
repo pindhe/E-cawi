@@ -104,6 +104,12 @@ class CampaignCreateSerializer(serializers.ModelSerializer):
             'national_id', 'hospital_letter', 'is_emergency',
         ]
 
+    def validate_deadline(self, value):
+        from django.utils import timezone
+        if value < timezone.now().date():
+            raise serializers.ValidationError('Deadline cannot be in the past.')
+        return value
+
     def create(self, validated_data):
         validated_data['owner'] = self.context['request'].user
         return super().create(validated_data)

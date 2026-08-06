@@ -75,7 +75,9 @@ export async function reportCampaign(slug: string, reason: string): Promise<{ me
 }
 
 export async function getAdminCampaigns(page = 1, status?: string): Promise<PaginatedResponse<Campaign>> {
-  const { data } = await api.get<PaginatedResponse<Campaign>>('/admin/campaigns/', { params: { page, status } })
+  const { data } = await api.get<PaginatedResponse<Campaign>>('/admin/campaigns/', {
+    params: { page, status, page_size: 500 },
+  })
   return data
 }
 

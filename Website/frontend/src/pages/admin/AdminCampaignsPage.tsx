@@ -55,7 +55,7 @@ const filterTabs: { value: string; label: string }[] = [
 export default function AdminCampaignsPage() {
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') ?? 'pending')
+  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') ?? '')
   const [search, setSearch] = useState('')
   const [detailsSlug, setDetailsSlug] = useState<string | null>(null)
   const [editSlug, setEditSlug] = useState<string | null>(null)
@@ -89,8 +89,7 @@ export default function AdminCampaignsPage() {
     if (!q) return campaigns
     return campaigns.filter(c =>
       c.title.toLowerCase().includes(q)
-      || c.owner.full_name.toLowerCase().includes(q)
-      || c.category.name.toLowerCase().includes(q),
+      || c.owner.full_name.toLowerCase().includes(q),
     )
   }, [campaigns, search])
 
@@ -262,7 +261,7 @@ export default function AdminCampaignsPage() {
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold text-gray-900 dark:text-white">{c.title}</h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {c.owner.full_name} · {c.category.name} · {formatDate(c.created_at, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {c.owner.full_name} · {formatDate(c.created_at, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </p>
                     </div>
                     <Badge variant={statusVariant[c.status]}>{statusLabels[c.status]}</Badge>
@@ -455,7 +454,7 @@ function CampaignDetailsContent({ campaign }: { campaign: Campaign }) {
       <div>
         <h4 className="text-xl font-semibold">{campaign.title}</h4>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          {campaign.category.name} · {campaign.location}
+          {campaign.location}
           {campaign.city ? `, ${campaign.city}` : ''}
         </p>
       </div>

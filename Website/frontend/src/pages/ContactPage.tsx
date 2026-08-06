@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  EnvelopeIcon, PhoneIcon, MapPinIcon, ClockIcon,
+  EnvelopeIcon, PhoneIcon, MapPinIcon,
   ChatBubbleLeftRightIcon, CheckCircleIcon,
 } from '@heroicons/react/24/outline'
 import MarketingPageLayout from '@/components/layout/MarketingPageLayout'
@@ -59,7 +59,7 @@ export default function ContactPage() {
       label: 'Phone',
       value: settings.support_phone,
       href: `tel:${settings.support_phone.replace(/\s/g, '')}`,
-      description: settings.support_hours_weekdays,
+      description: settings.response_time,
     },
     {
       icon: MapPinIcon,
@@ -101,21 +101,6 @@ export default function ContactPage() {
                 )}
               </Card>
             ))}
-
-            <Card padding="lg" className="bg-gradient-to-br from-primary/5 to-secondary/5">
-              <div className="flex gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                  <ClockIcon className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-bold">Support Hours</h3>
-                  <ul className="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-400">
-                    <li>{settings.support_hours_weekdays}</li>
-                    <li>{settings.support_hours_friday}</li>
-                  </ul>
-                </div>
-              </div>
-            </Card>
 
             <Card padding="lg">
               <ChatBubbleLeftRightIcon className="h-8 w-8 text-primary" />

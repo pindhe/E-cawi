@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -7,6 +7,7 @@ import {
   LockClosedIcon,
   CheckCircleIcon,
   ArrowPathIcon,
+  DevicePhoneMobileIcon,
 } from '@heroicons/react/24/outline'
 import CodeInput, { type CodeInputHandle } from '@/components/donate/CodeInput'
 import Button from '@/components/ui/Button'
@@ -27,6 +28,8 @@ const PROVIDER_CONFIG = {
     badge: 'Z',
     accent: 'text-green-600',
     ring: 'bg-green-100 dark:bg-green-900/30',
+    btn: '!bg-green-600 hover:!bg-green-700 shadow-green-600/25',
+    inputBorder: 'border-green-100 dark:border-green-900/40',
     variant: 'zaad' as const,
   },
   edahab: {
@@ -35,6 +38,8 @@ const PROVIDER_CONFIG = {
     badge: 'eD',
     accent: 'text-orange-500',
     ring: 'bg-orange-100 dark:bg-orange-900/30',
+    btn: '!bg-orange-500 hover:!bg-orange-600 shadow-orange-500/25',
+    inputBorder: 'border-orange-100 dark:border-orange-900/40',
     variant: 'edahab' as const,
   },
 }
@@ -67,13 +72,18 @@ export default function MobileWalletModal({
   const [countdown, setCountdown] = useState(0)
   const [devOtp, setDevOtp] = useState('')
   const [pinShakeTrigger, setPinShakeTrigger] = useState(0)
+  const [otpShakeTrigger, setOtpShakeTrigger] = useState(0)
+  const [pinSuccess, setPinSuccess] = useState(false)
+  const [otpPaying, setOtpPaying] = useState(false)
 
   const pinSubmittedRef = useRef(false)
   const otpSubmittedRef = useRef(false)
   const pinInputRef = useRef<CodeInputHandle>(null)
+  const otpInputRef = useRef<CodeInputHandle>(null)
+  const prevOpenRef = useRef(false)
 
   useEffect(() => {
-    if (open) {
+    if (open && !prevOpenRef.current) {
       setStep('pin')
       setPin('')
       setOtp('')
@@ -81,59 +91,106 @@ export default function MobileWalletModal({
       setCountdown(0)
       setDevOtp('')
       setPinShakeTrigger(0)
+      setOtpShakeTrigger(0)
+      setPinSuccess(false)
+      setOtpPaying(false)
       pinSubmittedRef.current = false
       otpSubmittedRef.current = false
     }
-  }, [open, sessionId])
+    prevOpenRef.current = open
+  }, [open])
 
   useEffect(() => {
-    if (countdown <= 0) return
+    if (!open) return undefined
+    const t = setTimeout(() => {
+      if (step === 'pin') pinInputRef.current?.focusFirst()
+      if (step === 'otp') otpInputRef.current?.focusFirst()
+    }, 200)
+    return () => clearTimeout(t)
+  }, [open, step])
+
+  useEffect(() => {
+    if (countdown <= 0) return undefined
     const t = setTimeout(() => setCountdown(c => c - 1), 1000)
     return () => clearTimeout(t)
   }, [countdown])
 
-  useEffect(() => {
-    if (pin.length === 4 && !pinSubmittedRef.current && !loading && step === 'pin') {
-      pinSubmittedRef.current = true
-      handlePinSubmit(pin)
+  const handlePinChange = (next: string) => {
+    const digits = next.replace(/\D/g, '').slice(0, 4)
+    setPin(digits)
+    if (error) setError('')
+    if (digits.length < 4) {
+      pinSubmittedRef.current = false
+      setPinSuccess(false)
+      return
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pin])
+    if (pinSubmittedRef.current || loading || pinSuccess || step !== 'pin') return
+    pinSubmittedRef.current = true
+    handlePinSubmit(digits)
+  }
 
   const resetPinAfterError = (message: string) => {
     setError(message)
     setPin('')
+    setPinSuccess(false)
     pinSubmittedRef.current = false
     setPinShakeTrigger(t => t + 1)
+    setLoading(false)
     requestAnimationFrame(() => pinInputRef.current?.focusFirst())
   }
 
   const handlePinSubmit = async (pinValue: string) => {
+    if (pinValue.length !== 4) return
     setLoading(true)
     setError('')
     try {
       const result = await verifyWalletPin(sessionId, pinValue)
       if (result.valid) {
-        setStep('otp')
-        setOtp('')
-        setDevOtp(result.dev_otp ?? '')
-        setCountdown(60)
-        otpSubmittedRef.current = false
-      } else {
-        resetPinAfterError(result.message || 'Incorrect PIN. Please try again.')
+        setPinSuccess(true)
+        setLoading(false)
+        setTimeout(() => {
+          setStep('otp')
+          setOtp('')
+          setDevOtp(result.dev_otp ?? '')
+          setCountdown(60)
+          setPinSuccess(false)
+          otpSubmittedRef.current = false
+        }, 900)
+        return
       }
+      resetPinAfterError(result.message || 'Incorrect PIN. Please try again.')
     } catch {
       resetPinAfterError('Incorrect PIN. Please try again.')
-    } finally {
-      setLoading(false)
     }
   }
 
-  const handleOtpSubmit = async (otpValue: string) => {
+  const handleOtpChange = (next: string) => {
+    const digits = next.replace(/\D/g, '').slice(0, 6)
+    setOtp(digits)
+    if (error) setError('')
+    if (digits.length < 6) {
+      otpSubmittedRef.current = false
+    }
+  }
+
+  const resetOtpAfterError = (message: string) => {
+    setError(message)
+    setOtp('')
+    setOtpPaying(false)
+    otpSubmittedRef.current = false
+    setOtpShakeTrigger(t => t + 1)
+    setLoading(false)
+    requestAnimationFrame(() => otpInputRef.current?.focusFirst())
+  }
+
+  const handleOtpPay = async () => {
+    if (otp.length !== 6 || otpSubmittedRef.current || loading || otpPaying) return
+    otpSubmittedRef.current = true
+    setOtpPaying(true)
     setLoading(true)
     setError('')
     try {
-      const result = await verifyWalletOtpAndPay(sessionId, otpValue, checkoutData)
+      const result = await verifyWalletOtpAndPay(sessionId, otp, checkoutData)
       if (result.success) {
         setStep('success')
         setTimeout(() => {
@@ -144,16 +201,10 @@ export default function MobileWalletModal({
           })
         }, 1500)
       } else {
-        setError(result.message)
-        setOtp('')
-        otpSubmittedRef.current = false
+        resetOtpAfterError(result.message || 'Invalid verification code. Please try again.')
       }
     } catch {
-      setError('Invalid code. Please try again.')
-      setOtp('')
-      otpSubmittedRef.current = false
-    } finally {
-      setLoading(false)
+      resetOtpAfterError('Invalid verification code. Please try again.')
     }
   }
 
@@ -168,6 +219,8 @@ export default function MobileWalletModal({
         setOtp('')
         setDevOtp(result.dev_otp ?? devOtp)
         otpSubmittedRef.current = false
+        setOtpPaying(false)
+        requestAnimationFrame(() => otpInputRef.current?.focusFirst())
       } else {
         setError(result.message)
       }
@@ -178,8 +231,18 @@ export default function MobileWalletModal({
     }
   }
 
+  const goBackToPin = () => {
+    setStep('pin')
+    setOtp('')
+    setError('')
+    setOtpPaying(false)
+    otpSubmittedRef.current = false
+    pinSubmittedRef.current = false
+    requestAnimationFrame(() => pinInputRef.current?.focusFirst())
+  }
+
   useEffect(() => {
-    if (!open) return
+    if (!open) return undefined
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
@@ -194,7 +257,6 @@ export default function MobileWalletModal({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center"
-        style={{ margin: 0, top: 0, left: 0, right: 0, bottom: 0 }}
       >
         <div
           className="absolute inset-0 min-h-screen w-full bg-black/60 backdrop-blur-xl"
@@ -213,7 +275,6 @@ export default function MobileWalletModal({
           aria-labelledby="wallet-modal-title"
           onClick={e => e.stopPropagation()}
         >
-          {/* Header */}
           <div className={cn('relative px-6 pb-6 pt-8 text-center text-white', cfg.header)}>
             <button
               type="button"
@@ -221,7 +282,6 @@ export default function MobileWalletModal({
               disabled={loading || step === 'success'}
               className="absolute right-3 top-3 rounded-full p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white disabled:opacity-40"
               aria-label="Back to phone number"
-              title="Back to phone number"
             >
               <XMarkIcon className="h-5 w-5" />
             </button>
@@ -236,131 +296,121 @@ export default function MobileWalletModal({
             </p>
           </div>
 
-          {/* Body */}
           <div className="relative px-6 py-8">
-            {loading && step === 'otp' && (
-              <div className="absolute inset-0 z-10 flex items-center justify-center rounded-b-3xl bg-white/80 backdrop-blur-sm dark:bg-gray-900/80">
-                <div className="flex flex-col items-center gap-2">
-                  <ArrowPathIcon className={cn('h-8 w-8 animate-spin', cfg.accent)} />
-                  <p className="text-sm text-gray-500">Processing payment...</p>
-                </div>
-              </div>
-            )}
-
             {step === 'pin' && (
               <div className="space-y-5">
-                <div className="text-center">
-                  <div className={cn('mx-auto flex h-12 w-12 items-center justify-center rounded-full', cfg.ring)}>
-                    <LockClosedIcon className={cn('h-6 w-6', cfg.accent)} />
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">Enter Your PIN</h3>
-                  <p className="mt-1.5 text-sm text-gray-500">
-                    Enter your 4-digit {cfg.label} PIN to authorize this payment
-                  </p>
-                </div>
+                <StepIntro
+                  icon={LockClosedIcon}
+                  ringClass={cfg.ring}
+                  accentClass={cfg.accent}
+                  title="Enter Your PIN"
+                  subtitle={`Enter your 4-digit ${cfg.label} PIN to authorize this payment`}
+                />
 
-                <div className={cn(
-                  'mx-auto max-w-xs rounded-2xl border-2 bg-gray-50/80 px-4 py-6 dark:bg-gray-800/50',
-                  provider === 'zaad' ? 'border-green-100 dark:border-green-900/40' : 'border-orange-100 dark:border-orange-900/40',
-                  loading && 'opacity-90',
-                )}>
+                <InputPanel borderClass={cfg.inputBorder} dimmed={loading && !pinSuccess}>
                   <CodeInput
                     ref={pinInputRef}
                     length={4}
                     value={pin}
-                    onChange={next => {
-                      setPin(next)
-                      if (error) setError('')
-                    }}
+                    onChange={handlePinChange}
                     error={!!error}
-                    disabled={loading}
+                    locked={loading || pinSuccess}
+                    success={pinSuccess}
                     autoFocus
                     variant={cfg.variant}
                     shakeTrigger={pinShakeTrigger}
                   />
-                </div>
+                </InputPanel>
 
-                {loading && (
-                  <p className="flex items-center justify-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300">
-                    <ArrowPathIcon className={cn('h-4 w-4 animate-spin', cfg.accent)} />
-                    Verifying PIN...
-                  </p>
+                {loading && !pinSuccess && (
+                  <StatusLine icon="spinner" accentClass={cfg.accent} text="Verifying PIN..." />
                 )}
-
+                {pinSuccess && (
+                  <StatusLine icon="success" text="PIN verified ✓" />
+                )}
                 {error && !loading && (
-                  <p className="text-center text-sm font-medium text-red-500" role="alert">
-                    {error}
-                  </p>
+                  <p className="text-center text-sm font-medium text-red-500" role="alert">{error}</p>
                 )}
               </div>
             )}
 
             {step === 'otp' && (
               <div className="space-y-5">
-                <div className="text-center">
-                  <div className={cn('mx-auto flex h-12 w-12 items-center justify-center rounded-full', cfg.ring)}>
-                    <ShieldCheckIcon className={cn('h-6 w-6', cfg.accent)} />
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">Verification Code</h3>
-                  <p className="mt-1.5 text-sm text-gray-500">
-                    Enter the 6-digit code sent to
-                  </p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-gray-700 dark:text-gray-300">{maskedPhone}</p>
+                <StepIntro
+                  icon={ShieldCheckIcon}
+                  ringClass={cfg.ring}
+                  accentClass={cfg.accent}
+                  title="Verification Code"
+                  subtitle="Enter the 6-digit code sent to your phone"
+                />
+
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 text-sm dark:border-gray-800 dark:bg-gray-900/50">
+                  <DevicePhoneMobileIcon className={cn('h-4 w-4', cfg.accent)} />
+                  <span className="font-mono font-semibold text-gray-700 dark:text-gray-300">{maskedPhone}</span>
                 </div>
 
-                <div className={cn(
-                  'mx-auto max-w-xs rounded-2xl border-2 bg-gray-50/80 px-4 py-6 dark:bg-gray-800/50',
-                  provider === 'zaad' ? 'border-green-100 dark:border-green-900/40' : 'border-orange-100 dark:border-orange-900/40',
-                )}>
+                <InputPanel borderClass={cfg.inputBorder} dimmed={otpPaying}>
                   <CodeInput
+                    ref={otpInputRef}
                     length={6}
                     value={otp}
-                    onChange={setOtp}
+                    onChange={handleOtpChange}
                     error={!!error}
-                    disabled={loading}
+                    locked={otpPaying}
                     autoFocus
+                    compact
                     variant={cfg.variant}
+                    shakeTrigger={otpShakeTrigger}
                   />
-                </div>
-
-                {error && (
-                  <p className="text-center text-sm font-medium text-red-500">{error}</p>
-                )}
+                </InputPanel>
 
                 {import.meta.env.DEV && devOtp && (
-                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-                    Demo code: <span className="font-mono font-bold">{devOtp}</span>
-                  </p>
+                  <div className="rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-amber-50/50 px-4 py-2.5 text-center dark:border-amber-900/40 dark:from-amber-950/40 dark:to-amber-950/20">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700/80 dark:text-amber-400/80">
+                      Sandbox demo
+                    </p>
+                    <p className="mt-0.5 font-mono text-sm font-bold text-amber-900 dark:text-amber-200">
+                      {devOtp}
+                    </p>
+                  </div>
+                )}
+
+                {otpPaying && (
+                  <StatusLine icon="spinner" accentClass={cfg.accent} text="Processing payment..." />
+                )}
+
+                {error && !otpPaying && (
+                  <p className="text-center text-sm font-medium text-red-500" role="alert">{error}</p>
                 )}
 
                 <Button
                   size="lg"
                   fullWidth
-                  className={provider === 'zaad' ? '!bg-green-600 hover:!bg-green-700' : '!bg-orange-500 hover:!bg-orange-600'}
-                  onClick={() => {
-                    if (otpSubmittedRef.current || loading || otp.length !== 6) return
-                    otpSubmittedRef.current = true
-                    handleOtpSubmit(otp)
-                  }}
-                  disabled={otp.length !== 6 || loading}
-                  isLoading={loading && step === 'otp'}
+                  className={cn('shadow-lg', cfg.btn)}
+                  onClick={handleOtpPay}
+                  disabled={otp.length !== 6 || otpPaying}
+                  isLoading={otpPaying}
                 >
                   Pay {formatCurrency(checkoutData.amount)}
                 </Button>
 
-                <div className="flex items-center justify-between text-xs text-gray-500">
+                <div className="flex items-center justify-between border-t border-gray-100 pt-4 text-xs dark:border-gray-800">
                   <button
                     type="button"
-                    onClick={() => { setStep('pin'); setPin(''); setOtp(''); setError(''); pinSubmittedRef.current = false }}
-                    className="font-medium hover:text-gray-700 dark:hover:text-gray-300"
+                    onClick={goBackToPin}
+                    disabled={otpPaying}
+                    className="font-medium text-gray-500 transition hover:text-gray-800 disabled:opacity-40 dark:hover:text-gray-200"
                   >
                     ← Change PIN
                   </button>
                   <button
                     type="button"
                     onClick={handleResendOtp}
-                    disabled={countdown > 0 || loading}
-                    className="font-medium text-primary disabled:opacity-40"
+                    disabled={countdown > 0 || otpPaying}
+                    className={cn(
+                      'font-semibold transition disabled:opacity-40',
+                      countdown > 0 ? 'text-gray-400' : cfg.accent,
+                    )}
                   >
                     {countdown > 0 ? `Resend in ${countdown}s` : 'Resend code'}
                   </button>
@@ -398,5 +448,77 @@ export default function MobileWalletModal({
       </motion.div>
     </AnimatePresence>,
     document.body,
+  )
+}
+
+function StepIntro({
+  icon: Icon,
+  ringClass,
+  accentClass,
+  title,
+  subtitle,
+}: {
+  icon: typeof LockClosedIcon
+  ringClass: string
+  accentClass: string
+  title: string
+  subtitle: string
+}) {
+  return (
+    <div className="text-center">
+      <div className={cn('mx-auto flex h-12 w-12 items-center justify-center rounded-full', ringClass)}>
+        <Icon className={cn('h-6 w-6', accentClass)} />
+      </div>
+      <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">{title}</h3>
+      <p className="mt-1.5 text-sm text-gray-500">{subtitle}</p>
+    </div>
+  )
+}
+
+function InputPanel({
+  borderClass,
+  dimmed,
+  children,
+}: {
+  borderClass: string
+  dimmed?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className={cn(
+      'mx-auto max-w-sm rounded-2xl border-2 bg-gray-50/80 px-3 py-5 sm:px-4 sm:py-6 dark:bg-gray-800/50',
+      borderClass,
+      dimmed && 'opacity-95',
+    )}>
+      {children}
+    </div>
+  )
+}
+
+function StatusLine({
+  icon,
+  text,
+  accentClass,
+}: {
+  icon: 'spinner' | 'success'
+  text: string
+  accentClass?: string
+}) {
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn(
+        'flex items-center justify-center gap-2 text-sm font-medium',
+        icon === 'success' ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-gray-300',
+      )}
+    >
+      {icon === 'spinner' ? (
+        <ArrowPathIcon className={cn('h-4 w-4 animate-spin', accentClass)} />
+      ) : (
+        <CheckCircleIcon className="h-5 w-5" />
+      )}
+      {text}
+    </motion.p>
   )
 }

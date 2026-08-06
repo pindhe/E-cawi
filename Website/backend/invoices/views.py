@@ -33,7 +33,7 @@ class InvoiceDownloadView(APIView):
         if not invoice.pdf_file:
             from invoices.services import generate_invoice_pdf
             if invoice.payment_id:
-                generate_invoice_pdf(invoice.payment)
+                generate_invoice_pdf(invoice.payment, send_email=False)
                 invoice.refresh_from_db()
 
         if not invoice.pdf_file:

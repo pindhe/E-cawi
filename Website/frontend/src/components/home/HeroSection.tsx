@@ -53,7 +53,7 @@ export default function HeroSection() {
   const campaign = featuredCampaign as Campaign | null | undefined
 
   return (
-    <section className="relative min-h-[85vh] flex items-center overflow-hidden">
+    <section className="relative flex min-h-[72vh] items-center overflow-hidden sm:min-h-[80vh] lg:min-h-[85vh]">
       <div className="absolute inset-0">
         <AnimatePresence mode="sync">
           <motion.div
@@ -73,8 +73,8 @@ export default function HeroSection() {
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/65 to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/45" />
         <div className="absolute inset-0 bg-primary/15 mix-blend-multiply" />
 
         {campaign && (
@@ -83,7 +83,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="absolute bottom-8 left-4 z-10 max-w-md sm:left-8"
+            className="absolute bottom-24 left-3 z-10 hidden max-w-md sm:left-8 md:block"
           >
             <Link
               to={`/campaigns/${campaign.slug}`}
@@ -103,25 +103,25 @@ export default function HeroSection() {
         )}
       </div>
 
-      <div className="pointer-events-none absolute top-20 right-10 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-20 left-10 h-80 w-80 rounded-full bg-secondary/20 blur-3xl" />
+      <div className="pointer-events-none absolute top-16 right-4 h-40 w-40 rounded-full bg-primary/20 blur-3xl sm:top-20 sm:right-10 sm:h-64 sm:w-64" />
+      <div className="pointer-events-none absolute bottom-16 left-4 h-48 w-48 rounded-full bg-secondary/20 blur-3xl sm:bottom-20 sm:left-10 sm:h-80 sm:w-80" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-28">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 text-center safe-x sm:px-6 sm:py-20 lg:px-8 lg:py-28">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/90 backdrop-blur-md"
+          className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white/90 backdrop-blur-md sm:mb-6 sm:px-4 sm:text-sm"
         >
-          <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
-          East Africa&apos;s #1 Crowdfunding Platform
+          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary" />
+          <span className="truncate">East Africa&apos;s #1 Crowdfunding Platform</span>
         </motion.div>
 
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.6 }}
-          className="mb-6 text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-7xl"
+          className="mb-4 text-3xl font-bold leading-tight text-white sm:mb-6 sm:text-5xl lg:text-7xl"
         >
           {t('hero.title')}
         </motion.h1>
@@ -130,7 +130,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl"
+          className="mx-auto mb-8 max-w-2xl px-1 text-base leading-relaxed text-white/85 sm:mb-10 sm:text-xl"
         >
           {t('hero.subtitle')}
         </motion.p>
@@ -139,7 +139,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mb-8 [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900 [&_input]:placeholder:text-gray-400"
+          className="pointer-events-auto mx-auto mb-8 max-w-2xl px-1 [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900 [&_input]:placeholder:text-gray-400"
         >
           <SearchBar large />
         </motion.div>
@@ -148,15 +148,32 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="mb-16 flex flex-wrap justify-center gap-4"
+          className="pointer-events-auto mx-auto mb-10 flex w-full max-w-md flex-col gap-3 px-1 sm:mb-16 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4"
         >
-          <Link to="/search">
-            <Button size="lg" className="min-w-[180px]">{t('hero.cta')}</Button>
+          <Link to="/search" className="w-full sm:w-auto">
+            <Button size="lg" fullWidth className="sm:min-w-[180px] sm:w-auto">{t('hero.cta')}</Button>
           </Link>
-          {isAuthenticated && (
-            <Button size="lg" variant="outline" className="min-w-[180px] !border-white !text-white hover:!bg-white hover:!text-primary" onClick={openCreateModal}>
+          {isAuthenticated ? (
+            <Button
+              size="lg"
+              variant="outline"
+              fullWidth
+              className="sm:min-w-[180px] sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary"
+              onClick={openCreateModal}
+            >
               {t('hero.create')}
             </Button>
+          ) : (
+            <Link to="/register" className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                variant="outline"
+                fullWidth
+                className="sm:min-w-[180px] sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary"
+              >
+                {t('hero.create')}
+              </Button>
+            </Link>
           )}
         </motion.div>
 
@@ -164,7 +181,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="mx-auto grid max-w-3xl grid-cols-2 gap-4 md:grid-cols-4"
+          className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4"
         >
           {statItems.map((stat, i) => (
             <motion.div
@@ -172,15 +189,15 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.55 + i * 0.08 }}
-              className="rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-colors hover:bg-white/15"
+              className="rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-md transition-colors hover:bg-white/15 sm:rounded-2xl sm:p-5"
             >
-              <div className="text-2xl font-bold text-white sm:text-3xl">{stat.value}</div>
-              <div className="mt-1 text-sm text-white/70">{stat.label}</div>
+              <div className="text-xl font-bold text-white sm:text-3xl">{stat.value}</div>
+              <div className="mt-0.5 text-xs text-white/70 sm:mt-1 sm:text-sm">{stat.label}</div>
             </motion.div>
           ))}
         </motion.div>
 
-        <div className="mt-10 flex justify-center gap-2">
+        <div className="mt-8 flex justify-center gap-2 sm:mt-10">
           {slides.map((slide, i) => (
             <button
               key={slide.url}

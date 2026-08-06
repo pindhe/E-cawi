@@ -11,8 +11,6 @@ import {
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Logo from '@/components/ui/Logo'
-import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
-import { useAuth } from '@/contexts/AuthContext'
 
 function SocialIcon({ label, children, href }: { label: string; children: React.ReactNode; href: string }) {
   return (
@@ -105,8 +103,6 @@ const socialLinks = [
 
 export default function Footer() {
   const { t } = useTranslation()
-  const { openCreateModal } = useCreateCampaignModal()
-  const { isAuthenticated } = useAuth()
   const [email, setEmail] = useState('')
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -125,21 +121,13 @@ export default function Footer() {
     { to: '/terms', label: t('footer.terms') },
   ]
 
-  const campaignLinks = [
-    { to: '/search?category=medical', label: t('footer.categories.medical') },
-    { to: '/search?category=education', label: t('footer.categories.education') },
-    { to: '/search?category=emergency', label: t('footer.categories.emergency') },
-    { to: '/search?verified=true', label: t('footer.categories.verified') },
-    ...(isAuthenticated ? [{ label: t('nav.createCampaign'), onClick: openCreateModal }] : []),
-  ]
-
   return (
     <footer className="relative mt-auto border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-950">
       <div className="h-1 bg-gradient-to-r from-primary via-brand-heart to-secondary" aria-hidden />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 safe-x sm:px-6 lg:px-8">
         {/* Main grid */}
-        <div className="grid grid-cols-1 gap-12 py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 gap-10 py-10 sm:gap-12 sm:py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           {/* Brand */}
           <div className="lg:col-span-4">
             <Logo size="md" showTagline linkTo="/" className="mb-5" />
@@ -185,7 +173,7 @@ export default function Footer() {
           </div>
 
           {/* Quick links */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <FooterHeading>{t('footer.quickLinks')}</FooterHeading>
             <ul className="space-y-3">
               {quickLinks.map(link => (
@@ -194,18 +182,8 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Campaigns */}
-          <div className="lg:col-span-2">
-            <FooterHeading>{t('nav.campaigns')}</FooterHeading>
-            <ul className="space-y-3">
-              {campaignLinks.map(link => (
-                <FooterLink key={link.label} to={link.to} onClick={link.onClick}>{link.label}</FooterLink>
-              ))}
-            </ul>
-          </div>
-
           {/* Newsletter */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-5">
             <FooterHeading>{t('footer.newsletter')}</FooterHeading>
             <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
               {t('footer.newsletterDesc')}

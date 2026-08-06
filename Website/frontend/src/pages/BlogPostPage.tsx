@@ -63,9 +63,6 @@ export default function BlogPostPage() {
         )}
 
         <div className="mb-8 flex flex-wrap items-center gap-4 text-sm text-gray-500">
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            {post.category}
-          </span>
           <span className="inline-flex items-center gap-1.5">
             <CalendarIcon className="h-4 w-4" />
             {formatDate(post.published_at)}

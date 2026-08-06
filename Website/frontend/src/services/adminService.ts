@@ -15,3 +15,16 @@ export async function userAction(pk: number | string, action: string): Promise<U
   const { data } = await api.post<User>(`/admin/users/${pk}/action/`, { action })
   return data
 }
+
+export async function downloadDonationsReport(format: 'excel' | 'pdf'): Promise<void> {
+  const path = format === 'excel' ? '/admin/export/excel/' : '/admin/export/pdf/'
+  const { data } = await api.get<Blob>(path, { responseType: 'blob' })
+  const url = window.URL.createObjectURL(data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = format === 'excel' ? 'ilacaawi_donations.xlsx' : 'ilacaawi_donations.pdf'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.URL.revokeObjectURL(url)
+}

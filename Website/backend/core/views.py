@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 from datetime import timedelta
 from rest_framework import generics, permissions, status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from openpyxl import Workbook
@@ -118,11 +119,18 @@ class AdminUserActionView(APIView):
         return Response(UserSerializer(user).data)
 
 
+class AdminCampaignPagination(PageNumberPagination):
+    page_size = 100
+    page_size_query_param = 'page_size'
+    max_page_size = 500
+
+
 class AdminCampaignListView(generics.ListAPIView):
     permission_classes = [IsAdmin]
     from campaigns.serializers import CampaignListSerializer
     serializer_class = CampaignListSerializer
     queryset = Campaign.objects.select_related('owner', 'category').order_by('-created_at')
+    pagination_class = AdminCampaignPagination
     filterset_fields = ['status', 'is_verified', 'is_emergency', 'category']
     search_fields = ['title', 'owner__email']
 

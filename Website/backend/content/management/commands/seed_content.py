@@ -86,20 +86,72 @@ class Command(BaseCommand):
                 )
 
         help_data = [
-            ('getting-started', 'Getting Started', 'Create your account, verify your email, and explore the platform.', 'Beginner', 'rocket', '/faq', ''),
-            ('creating-campaigns', 'Creating Campaigns', 'Write your story, set a goal, upload documents, and submit for review.', 'Campaign Owner', 'megaphone', '', 'createCampaign'),
-            ('making-donations', 'Making Donations', 'Browse campaigns, choose an amount, and pay with ZAAD, eDahab, or bank.', 'Donor', 'heart', '/search', ''),
-            ('payment-methods', 'Payment Methods', 'Learn about ZAAD, eDahab, Premier Wallet, and bank transfer options.', 'Payments', 'credit', '/faq#donations', ''),
-            ('verification', 'Verification Process', 'Understand how we review and verify campaigns for donor trust.', 'Trust & Safety', 'shield', '/faq#campaigns', ''),
-            ('account-settings', 'Account Settings', 'Update your profile, password, notification preferences, and more.', 'Account', 'cog', '/settings', ''),
+            (
+                'getting-started', 'Getting Started',
+                'Create your account, verify your email, and explore the platform.',
+                'Beginner', 'rocket', '', '',
+                'Welcome to ilacaawi! Start by creating a free account with your name, email, and phone number.\n\n'
+                'Once registered, browse campaigns on the home page or search by category — medical, education, emergency, and more.\n\n'
+                'You can donate as a guest or logged-in user. Logged-in users can track donations, save campaigns, and create their own fundraisers.\n\n'
+                'Visit the FAQ for quick answers, or contact support if you need personal assistance.',
+            ),
+            (
+                'creating-campaigns', 'Creating Campaigns',
+                'Write your story, set a goal, upload documents, and submit for review.',
+                'Campaign Owner', 'megaphone', '', 'createCampaign',
+                'Click "Start a Campaign" from the navigation menu. You will need a compelling title, category, goal amount, deadline, and location.\n\n'
+                'Write an honest story explaining who you are helping and how funds will be used. Upload a cover photo and any verification documents (National ID, hospital letter, etc.).\n\n'
+                'After submission, our team reviews your campaign within 24–48 hours. Emergency campaigns are prioritized. You will receive a notification when approved.\n\n'
+                'Once live, share your campaign link on WhatsApp, Facebook, and Telegram to reach donors in your network.',
+            ),
+            (
+                'making-donations', 'Making Donations',
+                'Browse campaigns, choose an amount, and pay with ZAAD, eDahab, or bank.',
+                'Donor', 'heart', '', '',
+                'Find a campaign you want to support and click "Donate Now." Choose a preset amount or enter a custom one.\n\n'
+                'Select your payment method: ZAAD, eDahab, bank transfer, or card. For mobile wallets, enter your phone number and confirm with your PIN and OTP.\n\n'
+                'Guest donors must provide name and email for a receipt. Logged-in users can toggle email and SMS notifications in Settings.\n\n'
+                'After payment, download your invoice from the thank-you page. 100% of your donation goes to the campaign.',
+            ),
+            (
+                'payment-methods', 'Payment Methods',
+                'Learn about ZAAD, eDahab, Premier Wallet, and bank transfer options.',
+                'Payments', 'credit', '', '',
+                'ilacaawi supports the payment methods most used in East Africa:\n\n'
+                '• ZAAD — Enter your number, confirm PIN, then OTP to complete payment.\n'
+                '• eDahab — Same secure mobile wallet flow as ZAAD.\n'
+                '• Bank transfer — Use the provided account details and enter your transfer reference.\n'
+                '• Card — Pay securely via Stripe for international donors.\n\n'
+                'All payments are encrypted. You receive an email/SMS confirmation and can download a PDF receipt after donating.',
+            ),
+            (
+                'verification', 'Verification Process',
+                'Understand how we review and verify campaigns for donor trust.',
+                'Trust & Safety', 'shield', '', '',
+                'Every campaign on ilacaawi goes through admin review before donations open.\n\n'
+                'We check the story for clarity and authenticity, verify documents when provided, and flag suspicious activity. Verified campaigns display a badge on their page.\n\n'
+                'Medical campaigns often require hospital letters and National ID. We may request additional information before approval.\n\n'
+                'If you see a campaign that looks fraudulent, use the Report button on the campaign page. Our team investigates every report.',
+            ),
+            (
+                'account-settings', 'Account Settings',
+                'Update your profile, password, notification preferences, and more.',
+                'Account', 'cog', '', '',
+                'Go to Settings from the user menu to manage your account.\n\n'
+                'Update your profile photo, name, phone, city, and bio. Change your password anytime for security.\n\n'
+                'Toggle email and SMS notifications for donation confirmations and campaign updates.\n\n'
+                'If you forgot your password, use "Forgot Password" on the login page to reset via email.',
+            ),
         ]
 
         HelpArticle.objects.all().delete()
-        for i, (slug, title, summary, tag, icon, href, action) in enumerate(help_data):
+        for i, row in enumerate(help_data):
+            slug, title, summary, tag, icon, href, action, body = row
             HelpArticle.objects.create(
                 slug=slug,
                 title=title,
                 summary=summary,
+                body=body,
                 tag=tag,
                 icon=icon,
                 link_href=href,

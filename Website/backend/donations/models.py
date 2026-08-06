@@ -63,5 +63,7 @@ class Donation(models.Model):
         if self.is_anonymous:
             return 'Anonymous Donor'
         if self.donor:
-            return self.donor.full_name
-        return 'Guest Donor'
+            return self.donor.full_name or self.donor.email
+        if self.donor_name:
+            return self.donor_name
+        return 'Supporter'

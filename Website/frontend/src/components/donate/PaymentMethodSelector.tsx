@@ -237,11 +237,14 @@ export default function PaymentMethodSelector({
   const [walletProvider, setWalletProvider] = useState<'zaad' | 'edahab'>('zaad')
   const openedSessionRef = useRef('')
   const hasAutoOpenedPinRef = useRef(false)
+  const walletModalOpenRef = useRef(false)
+  walletModalOpenRef.current = walletModalOpen
 
   const selected = PAYMENT_METHODS.find(m => m.id === value)
   const isMobileWallet = value === 'zaad' || value === 'edahab'
 
   const handleWalletValidated = useCallback((sessionId: string, maskedPhone: string, provider: 'zaad' | 'edahab') => {
+    if (walletModalOpenRef.current) return
     setWalletSessionId(sessionId)
     setWalletMaskedPhone(maskedPhone)
     setWalletProvider(provider)
@@ -270,6 +273,7 @@ export default function PaymentMethodSelector({
     setWalletModalOpen(false)
     setWalletSessionId('')
     setWalletMaskedPhone('')
+    hasAutoOpenedPinRef.current = false
   }, [phone])
 
   if (phase === 'select') {

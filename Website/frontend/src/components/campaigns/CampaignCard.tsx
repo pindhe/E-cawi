@@ -8,7 +8,7 @@ import {
 import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid'
 import toast from 'react-hot-toast'
 import type { Campaign } from '@/types'
-import { formatCurrency, getImageUrl, getCategoryColor, copyCampaignLink } from '@/lib/utils'
+import { formatCurrency, getImageUrl, copyCampaignLink } from '@/lib/utils'
 import { toggleFavorite } from '@/services/campaignService'
 import { useAuth } from '@/contexts/AuthContext'
 import ProgressBar from '@/components/ui/ProgressBar'
@@ -66,9 +66,6 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
               loading="lazy"
             />
             <div className="absolute top-3 left-3 flex gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getCategoryColor(campaign.category.slug)}`}>
-                {campaign.category.name}
-              </span>
               {campaign.is_emergency && (
                 <Badge variant="danger"><ExclamationTriangleIcon className="w-3 h-3" /> {t('campaign.emergency')}</Badge>
               )}
@@ -81,7 +78,7 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
           </div>
 
           <div className="p-4 space-y-3">
-            <h3 className="font-semibold text-lg line-clamp-2 group-hover:text-primary transition-colors">
+            <h3 className="text-base font-semibold line-clamp-2 group-hover:text-primary transition-colors sm:text-lg">
               {campaign.title}
             </h3>
 
@@ -92,7 +89,7 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
 
             <ProgressBar value={campaign.progress_percentage} />
 
-            <div className="flex justify-between text-sm">
+            <div className="flex flex-col gap-2 text-sm sm:flex-row sm:justify-between sm:gap-4">
               <div>
                 <span className="font-bold text-primary">{formatCurrency(campaign.raised_amount)}</span>
                 <span className="text-gray-500"> {t('campaign.raised')}</span>
@@ -115,10 +112,10 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
 
             <div className="flex gap-2 pt-2">
               <Button size="sm" className="flex-1">{t('campaign.donate')}</Button>
-              <button onClick={handleShare} className="p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Share">
+              <button onClick={handleShare} className="min-h-10 min-w-10 p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Share">
                 <ShareIcon className="w-5 h-5" />
               </button>
-              <button onClick={handleFavorite} className="p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Favorite">
+              <button onClick={handleFavorite} className="min-h-10 min-w-10 p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Favorite">
                 {campaign.is_favorited ? (
                   <HeartSolid className="w-5 h-5 text-red-500" />
                 ) : (

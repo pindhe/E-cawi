@@ -16,12 +16,16 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 logger = logging.getLogger(__name__)
 
 
-def generate_invoice_pdf(payment) -> 'Invoice':
+def generate_invoice_pdf(payment, *, send_email: bool = True) -> 'Invoice':
     from invoices.models import Invoice
 
     order = payment.order
     if not order:
         raise ValueError('Payment has no associated order')
+
+    invoice = Invoice.objects.filter(order=order).first()
+    if invoice and invoice.pdf_file:
+        return invoice
 
     invoice, created = Invoice.objects.get_or_create(
         order=order,
@@ -111,8 +115,9 @@ def generate_invoice_pdf(payment) -> 'Invoice':
     invoice.status = Invoice.Status.PAID
     invoice.save()
 
-    from payments.tasks import send_invoice_email
-    send_invoice_email.delay(str(invoice.id))
+    if send_email:
+        from payments.tasks import send_invoice_email
+        send_invoice_email.delay(str(invoice.id))
     return invoice
 
 

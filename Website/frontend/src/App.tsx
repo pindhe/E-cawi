@@ -22,12 +22,14 @@ import AdminLayout from '@/pages/admin/AdminLayout'
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
 import AdminCampaignsPage from '@/pages/admin/AdminCampaignsPage'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
+import AdminReportsPage from '@/pages/admin/AdminReportsPage'
 import AboutPage from '@/pages/AboutPage'
 import ContactPage from '@/pages/ContactPage'
 import FAQPage from '@/pages/FAQPage'
 import PrivacyPage from '@/pages/PrivacyPage'
 import TermsPage from '@/pages/TermsPage'
 import HelpPage from '@/pages/HelpPage'
+import HelpArticlePage from '@/pages/HelpArticlePage'
 import BlogPage from '@/pages/BlogPage'
 import BlogPostPage from '@/pages/BlogPostPage'
 
@@ -53,6 +55,7 @@ export default function App() {
                 <Route path="campaigns" element={<AdminCampaignsPage />} />
                 <Route path="campaigns/create" element={<CreateCampaignPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
               </Route>
 
               {/* Legacy user dashboard — removed; send to home */}
@@ -79,6 +82,7 @@ export default function App() {
                 <Route path="terms" element={<TermsPage />} />
                 <Route path="Terms" element={<Navigate to="/terms" replace />} />
                 <Route path="help" element={<HelpPage />} />
+                <Route path="help/:slug" element={<HelpArticlePage />} />
                 <Route path="Help" element={<Navigate to="/help" replace />} />
                 <Route path="blog" element={<BlogPage />} />
                 <Route path="Blog" element={<Navigate to="/blog" replace />} />

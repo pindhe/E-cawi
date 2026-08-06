@@ -1,11 +1,11 @@
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import {
-  ArrowLeftIcon, HeartIcon, LockClosedIcon, ChevronLeftIcon,
+  ArrowLeftIcon, LockClosedIcon, ChevronLeftIcon,
 } from '@heroicons/react/24/outline'
 import SEOHead from '@/components/layout/SEOHead'
 import Card from '@/components/ui/Card'
@@ -15,9 +15,10 @@ import ProgressBar from '@/components/ui/ProgressBar'
 import CheckoutStepper, { CHECKOUT_STEPS } from '@/components/donate/CheckoutStepper'
 import PaymentMethodSelector, { PAYMENT_METHODS } from '@/components/donate/PaymentMethodSelector'
 import DonationNotificationPreview from '@/components/donate/DonationNotificationPreview'
+import DonationSuccessView from '@/components/donate/DonationSuccessView'
 import { useAuth } from '@/contexts/AuthContext'
 import { getCampaign } from '@/services/campaignService'
-import { createDonation } from '@/services/donationService'
+import { createDonation, refreshCampaignAfterDonation } from '@/services/donationService'
 import { confirmSandboxPayment, pollPaymentStatus } from '@/services/paymentService'
 import { formatCurrency, getImageUrl } from '@/lib/utils'
 import type { PaymentMethod } from '@/types'
@@ -29,6 +30,7 @@ export default function DonatePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const queryClient = useQueryClient()
 
   const [step, setStep] = useState(1)
   const [paymentPhase, setPaymentPhase] = useState<'select' | 'form'>('select')
@@ -42,6 +44,8 @@ export default function DonatePage() {
   const [pendingMessage, setPendingMessage] = useState('')
   const [guestName, setGuestName] = useState('')
   const [guestEmail, setGuestEmail] = useState('')
+  const [guestEmailTouched, setGuestEmailTouched] = useState(false)
+  const [guestSubmitAttempted, setGuestSubmitAttempted] = useState(false)
 
   const donorInfo = useMemo(() => ({
     customer_name: user
@@ -66,6 +70,18 @@ export default function DonatePage() {
   const selectedMethod = PAYMENT_METHODS.find(m => m.id === paymentMethod)
   const finalAmount = customAmount ? parseFloat(customAmount) || 0 : amount
 
+  const handlePaymentSuccess = useCallback((result: {
+    receipt_number?: string
+    donation_id?: string
+    reference?: string
+  }) => {
+    setReceipt(result.receipt_number ?? result.donation_id ?? result.reference ?? 'PAID')
+    toast.success('Payment successful!')
+    if (slug) {
+      void refreshCampaignAfterDonation(queryClient, slug, finalAmount)
+    }
+  }, [slug, finalAmount, queryClient])
+
   const phoneError = useMemo(() => {
     if (!paymentMethod || paymentMethod === 'bank' || paymentMethod === 'stripe') return undefined
     if (!paymentPhone.trim()) return 'Phone number is required'
@@ -75,10 +91,17 @@ export default function DonatePage() {
 
   const guestEmailError = useMemo(() => {
     if (user) return undefined
+    if (!guestEmailTouched && !guestSubmitAttempted) return undefined
     const email = guestEmail.trim()
     if (!email) return 'Email is required for guest donations'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Enter a valid email address'
     return undefined
+  }, [user, guestEmail, guestEmailTouched, guestSubmitAttempted])
+
+  const guestCheckoutReady = useMemo(() => {
+    if (user) return true
+    const email = guestEmail.trim()
+    return email.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   }, [user, guestEmail])
 
   const donationMutation = useMutation({
@@ -98,8 +121,7 @@ export default function DonatePage() {
     onSuccess: async (data) => {
       const payment = data.payment
       if (!payment) {
-        setReceipt(data.receipt_number ?? String(data.id))
-        toast.success('Donation successful!')
+        handlePaymentSuccess({ receipt_number: data.receipt_number ?? String(data.id) })
         return
       }
       if (payment.checkout_url) {
@@ -117,8 +139,9 @@ export default function DonatePage() {
         pollPaymentStatus(payment.reference, (result) => {
           if (result.status === 'paid') {
             setPaymentPending(false)
-            setReceipt(data.receipt_number ?? String(data.id))
-            toast.success('Payment successful!')
+            handlePaymentSuccess({
+              receipt_number: data.receipt_number ?? String(data.id),
+            })
           } else if (result.status === 'failed' || result.status === 'cancelled') {
             setPaymentPending(false)
             toast.error('Payment failed.')
@@ -127,8 +150,9 @@ export default function DonatePage() {
         return
       }
       if (payment.status === 'paid' || payment.status === 'processing') {
-        setReceipt(data.receipt_number ?? String(data.id))
-        toast.success('Payment initiated!')
+        handlePaymentSuccess({
+          receipt_number: data.receipt_number ?? String(data.id),
+        })
       }
     },
     onError: (err: unknown) => {
@@ -138,9 +162,12 @@ export default function DonatePage() {
   })
 
   const handleDonate = () => {
-    if (guestEmailError) {
-      toast.error(guestEmailError)
-      return
+    if (!user) {
+      setGuestSubmitAttempted(true)
+      if (!guestCheckoutReady) {
+        toast.error(guestEmailError || 'Email is required for guest donations')
+        return
+      }
     }
     if (phoneError) {
       toast.error(phoneError)
@@ -165,55 +192,20 @@ export default function DonatePage() {
 
   if (receipt) {
     return (
-      <div className="min-h-screen bg-white dark:bg-gray-950">
-        <div className="mx-auto max-w-lg px-4 py-16 text-center">
-          <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-              <HeartIcon className="h-10 w-10 text-primary" />
-            </div>
-            <h1 className="mb-2 text-3xl font-bold">Thank You!</h1>
-            <p className="mb-8 text-gray-600 dark:text-gray-400">
-              Your generosity makes a real difference.
-            </p>
-            <Card padding="lg">
-              <div className="space-y-3 text-left text-sm">
-                <div className="flex justify-between gap-4">
-                  <span className="text-gray-500">Receipt</span>
-                  <span className="font-mono font-semibold">{receipt}</span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-gray-500">Amount</span>
-                  <span className="font-bold text-primary">{formatCurrency(finalAmount)}</span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-gray-500">Campaign</span>
-                  <span className="text-right font-medium">{campaign?.title}</span>
-                </div>
-                {selectedMethod && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-gray-500">Method</span>
-                    <span className="font-medium">{selectedMethod.label}</span>
-                  </div>
-                )}
-              </div>
-              <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
-                <DonationNotificationPreview
-                  email={donorInfo.customer_email}
-                  phone={paymentPhone}
-                  sendEmail={sendEmailNotification}
-                  sendSms={sendSmsNotification}
-                  isGuest={!user}
-                  compact
-                />
-              </div>
-            </Card>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Button variant="outline" onClick={() => navigate(`/campaigns/${slug}`)}>Back to Campaign</Button>
-              <Button onClick={() => navigate('/')}>Home</Button>
-            </div>
-          </motion.div>
-        </div>
-      </div>
+      <DonationSuccessView
+        receipt={receipt}
+        amount={finalAmount}
+        campaign={campaign}
+        paymentMethodLabel={selectedMethod?.label}
+        donorName={donorInfo.customer_name}
+        donorEmail={donorInfo.customer_email}
+        phone={paymentPhone}
+        sendEmail={sendEmailNotification}
+        sendSms={sendSmsNotification}
+        isGuest={!user}
+        onBackToCampaign={() => navigate(`/campaigns/${slug}`)}
+        onHome={() => navigate('/')}
+      />
     )
   }
 
@@ -345,13 +337,19 @@ export default function DonatePage() {
                 className="space-y-6"
               >
                 {!user && (
-                  <div className="space-y-4 rounded-2xl border border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-900/50">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">Guest checkout</p>
+                  <div className="space-y-4 rounded-2xl border border-gray-200 bg-gray-50/80 p-5 dark:border-gray-700 dark:bg-gray-900/50">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white">Guest checkout</p>
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Enter your details to receive a payment receipt. No account needed.
+                      </p>
+                    </div>
                     <Input
                       label="Your name"
                       placeholder="Full name"
                       value={guestName}
                       onChange={e => setGuestName(e.target.value)}
+                      autoComplete="name"
                     />
                     <Input
                       label="Email"
@@ -359,16 +357,20 @@ export default function DonatePage() {
                       placeholder="you@example.com"
                       value={guestEmail}
                       onChange={e => setGuestEmail(e.target.value)}
+                      onBlur={() => setGuestEmailTouched(true)}
                       error={guestEmailError}
+                      autoComplete="email"
                       required
                     />
-                    <DonationNotificationPreview
-                      email={guestEmail}
-                      phone={paymentPhone}
-                      sendEmail
-                      sendSms
-                      isGuest
-                    />
+                    {(guestEmail.trim() || paymentPhone.replace(/\D/g, '').length >= 7) && (
+                      <DonationNotificationPreview
+                        email={guestEmail}
+                        phone={paymentPhone}
+                        sendEmail
+                        sendSms
+                        isGuest
+                      />
+                    )}
                   </div>
                 )}
 
@@ -394,7 +396,7 @@ export default function DonatePage() {
                   onContinue={handleDonate}
                   continueLabel="Pay Now"
                   isLoading={donationMutation.isPending}
-                  disabled={!campaign || isLoading || !!phoneError || !!guestEmailError}
+                  disabled={!campaign || isLoading || !!phoneError || !guestCheckoutReady}
                   paymentPending={paymentPending}
                   pendingMessage={pendingMessage}
                   walletCheckout={campaign ? {
@@ -403,10 +405,7 @@ export default function DonatePage() {
                     customer_name: donorInfo.customer_name,
                     customer_email: donorInfo.customer_email,
                   } : null}
-                  onWalletSuccess={(result) => {
-                    setReceipt(result.receipt_number ?? result.donation_id ?? result.reference ?? 'PAID')
-                    toast.success('Payment successful!')
-                  }}
+                  onWalletSuccess={handlePaymentSuccess}
                   stripeCheckout={campaign && paymentMethod === 'stripe' ? {
                     campaignId: Number(campaign.id),
                     amount: finalAmount,
@@ -414,10 +413,7 @@ export default function DonatePage() {
                     customerName: donorInfo.customer_name,
                     customerEmail: donorInfo.customer_email,
                   } : null}
-                  onStripeSuccess={(result) => {
-                    setReceipt(result.receipt_number ?? result.donation_id ?? result.reference ?? 'PAID')
-                    toast.success('Payment successful!')
-                  }}
+                  onStripeSuccess={handlePaymentSuccess}
                   walletDisplay={campaign ? {
                     amount: finalAmount,
                     campaignTitle: campaign.title,

@@ -11,7 +11,7 @@ export default function Layout() {
     <CreateCampaignModalProvider>
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 pb-20">
+        <main className="flex-1 pb-24 sm:pb-20 safe-bottom">
           <Outlet />
         </main>
         <Footer />

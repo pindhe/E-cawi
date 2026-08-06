@@ -20,20 +20,21 @@ import Card from '../ui/Card'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Textarea from '../ui/Textarea'
-import Select from '../ui/Select'
 import FileUpload from '../ui/FileUpload'
 import FormSection from '../ui/FormSection'
 import FormStepper, { type FormStep } from '../ui/FormStepper'
 import { getCategories, createCampaign } from '../../services/campaignService'
 import { getErrorMessage } from '../../lib/api'
 import { useAuth } from '@/contexts/AuthContext'
-import { cn } from '@/lib/utils'
+import { cn, getTodayDateInputValue } from '@/lib/utils'
 
 const schema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
-  category: z.string().min(1, 'Select a category'),
   goal_amount: z.coerce.number().min(100, 'Minimum goal is $100'),
-  deadline: z.string().min(1, 'Set a deadline'),
+  deadline: z.string().min(1, 'Set a deadline').refine(
+    val => val >= getTodayDateInputValue(),
+    'Deadline must be today or a future date',
+  ),
   location: z.string().min(2, 'Location required'),
   city: z.string().min(2, 'City required'),
   description: z.string().min(20, 'Description must be at least 20 characters'),
@@ -55,7 +56,7 @@ const STEPS: FormStep[] = [
 ]
 
 const STEP_FIELDS: (keyof FormData)[][] = [
-  ['title', 'category', 'goal_amount', 'deadline', 'location', 'city'],
+  ['title', 'goal_amount', 'deadline', 'location', 'city'],
   ['description', 'story'],
   ['phone_number'],
   ['agreement'],
@@ -94,7 +95,7 @@ export default function CreateCampaignForm({
 
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: getCategories })
 
-  const minDeadline = useMemo(() => new Date().toISOString().split('T')[0], [])
+  const minDeadline = useMemo(() => getTodayDateInputValue(), [])
 
   const {
     register,
@@ -104,9 +105,11 @@ export default function CreateCampaignForm({
     getValues,
     watch,
     trigger,
+    setValue,
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
+      deadline: getTodayDateInputValue(),
       phone_number: user?.phone ?? '',
       zaad_number: user?.zaad_number ?? '',
       edahab_number: user?.edahab_number ?? '',
@@ -118,7 +121,6 @@ export default function CreateCampaignForm({
   const values = watch()
   const descriptionLen = values.description?.length ?? 0
   const storyLen = values.story?.length ?? 0
-  const categoryName = categories?.find(c => String(c.id) === values.category)?.name
 
   useEffect(() => {
     if (!user) return
@@ -141,12 +143,19 @@ export default function CreateCampaignForm({
   const goBack = () => setStep(s => Math.max(s - 1, 0))
 
   const onSubmit = async (data: FormData) => {
+    const defaultCategoryId = categories?.[0]?.id
+    if (!defaultCategoryId) {
+      toast.error('Unable to create campaign right now. Please try again.')
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const formData = new FormData()
       Object.entries(data).forEach(([key, value]) => {
         if (key !== 'agreement') formData.append(key, String(value))
       })
+      formData.append('category', String(defaultCategoryId))
       if (coverImage) formData.append('cover_image', coverImage)
       if (nationalId) formData.append('national_id', nationalId)
       if (hospitalLetter) formData.append('hospital_letter', hospitalLetter)
@@ -188,15 +197,6 @@ export default function CreateCampaignForm({
             {...register('title')}
             error={errors.title?.message}
           />
-          <Select
-            label="Category"
-            options={[
-              { value: '', label: 'Select category' },
-              ...(categories?.map(c => ({ value: String(c.id), label: c.name })) ?? []),
-            ]}
-            {...register('category')}
-            error={errors.category?.message}
-          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Goal Amount ($)"
@@ -210,7 +210,14 @@ export default function CreateCampaignForm({
               label="Deadline"
               type="date"
               min={minDeadline}
-              {...register('deadline')}
+              {...register('deadline', {
+                onChange: (e) => {
+                  const value = e.target.value
+                  if (value && value < minDeadline) {
+                    setValue('deadline', minDeadline, { shouldValidate: true })
+                  }
+                },
+              })}
               error={errors.deadline?.message}
             />
           </div>
@@ -333,7 +340,6 @@ export default function CreateCampaignForm({
           >
             <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900/50">
               <ReviewRow label="Title" value={values.title} />
-              <ReviewRow label="Category" value={categoryName} />
               <ReviewRow label="Goal" value={values.goal_amount ? `$${values.goal_amount}` : null} />
               <ReviewRow label="Deadline" value={values.deadline} />
               <ReviewRow label="Location" value={[values.location, values.city].filter(Boolean).join(', ')} />

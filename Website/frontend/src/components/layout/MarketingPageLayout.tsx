@@ -70,7 +70,7 @@ export default function MarketingPageLayout({
       <section
         className={cn(
           'relative flex flex-col overflow-hidden',
-          heroExtra ? 'min-h-[360px]' : 'min-h-[240px]',
+          heroExtra ? 'min-h-[280px] sm:min-h-[360px]' : 'min-h-[200px] sm:min-h-[240px]',
         )}
       >
         {/* Background image — no white wash overlay */}
@@ -81,7 +81,7 @@ export default function MarketingPageLayout({
           aria-hidden
         />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-10 safe-x sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           {breadcrumbs && breadcrumbs.length > 0 && (
             <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-gray-900 dark:text-white [text-shadow:0_1px_2px_rgba(255,255,255,0.8)] dark:[text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
               <Link to="/" className="inline-flex items-center gap-1 transition-colors hover:text-primary">
@@ -111,7 +111,7 @@ export default function MarketingPageLayout({
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-gray-800 dark:text-gray-100 [text-shadow:0_1px_2px_rgba(255,255,255,0.85)] dark:[text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-800 dark:text-gray-100 sm:mt-4 sm:text-lg [text-shadow:0_1px_2px_rgba(255,255,255,0.85)] dark:[text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">
                 {subtitle}
               </p>
             )}
@@ -122,7 +122,7 @@ export default function MarketingPageLayout({
         <MarketingHeroDivider />
       </section>
 
-      <div className={cn('relative bg-white dark:bg-gray-950 mx-auto px-4 py-12 sm:px-6 lg:px-8 lg:py-16', wide ? 'max-w-7xl' : 'max-w-5xl')}>
+      <div className={cn('relative mx-auto bg-white px-4 py-8 safe-x dark:bg-gray-950 sm:px-6 sm:py-12 lg:px-8 lg:py-16', wide ? 'max-w-7xl' : 'max-w-5xl')}>
         {children}
       </div>
     </>

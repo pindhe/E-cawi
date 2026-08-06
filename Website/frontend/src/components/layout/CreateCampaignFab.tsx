@@ -22,7 +22,9 @@ export default function CreateCampaignFab() {
       aria-label={t('nav.createCampaign')}
       title={t('nav.createCampaign')}
       className={cn(
-        'fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full',
+        'fixed z-40 flex items-center justify-center rounded-full',
+        'bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))]',
+        'h-12 w-12 sm:bottom-6 sm:right-6 sm:h-14 sm:w-14',
         'bg-primary text-white shadow-xl shadow-primary/40',
         'transition-all hover:scale-105 hover:bg-primary-dark active:scale-95',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',

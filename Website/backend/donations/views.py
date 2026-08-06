@@ -1,3 +1,4 @@
+from django.http import FileResponse, Http404
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -34,11 +35,17 @@ class DonationHistoryView(generics.ListAPIView):
 class CampaignDonationsView(generics.ListAPIView):
     serializer_class = DonationSerializer
     permission_classes = [permissions.AllowAny]
+    pagination_class = None
 
     def get_queryset(self):
         return Donation.objects.filter(
             campaign__slug=self.kwargs['slug'], status='completed'
         ).select_related('donor', 'campaign').order_by('-created_at')[:20]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 
 class TopDonorsView(generics.ListAPIView):
@@ -75,3 +82,40 @@ class ReceiptView(APIView):
             return Response(DonationSerializer(donation).data)
         except Donation.DoesNotExist:
             return Response({'detail': 'Receipt not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class ReceiptDownloadView(APIView):
+    """Download donation receipt PDF by receipt number (guest-friendly)."""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, receipt_number):
+        try:
+            donation = Donation.objects.select_related('order', 'campaign').get(
+                receipt_number=receipt_number,
+                status=Donation.Status.COMPLETED,
+            )
+        except Donation.DoesNotExist:
+            raise Http404
+
+        from payments.models import Payment
+        payment = Payment.objects.filter(
+            donation=donation,
+            status=Payment.Status.PAID,
+        ).select_related('order').first()
+        if not payment or not payment.order_id:
+            return Response({'detail': 'Receipt not ready yet.'}, status=status.HTTP_404_NOT_FOUND)
+
+        from invoices.models import Invoice
+        invoice = Invoice.objects.filter(payment=payment).first()
+        if not invoice or not invoice.pdf_file:
+            from invoices.services import generate_invoice_pdf
+            try:
+                invoice = generate_invoice_pdf(payment, send_email=False)
+            except Exception:
+                return Response({'detail': 'Could not generate receipt.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        if not invoice.pdf_file:
+            return Response({'detail': 'Receipt PDF not available.'}, status=status.HTTP_404_NOT_FOUND)
+
+        filename = f'ilacaawi-receipt-{receipt_number}.pdf'
+        return FileResponse(invoice.pdf_file.open('rb'), as_attachment=True, filename=filename)

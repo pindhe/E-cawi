@@ -7,8 +7,13 @@ import type {
   HelpArticle,
   HelpArticleSummary,
   LegalPage,
+  PaginatedResponse,
   SiteSettings,
 } from '@/types'
+
+function unwrapList<T>(data: PaginatedResponse<T> | T[]): T[] {
+  return Array.isArray(data) ? data : data.results
+}
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   const { data } = await api.get<SiteSettings>('/content/settings/')
@@ -21,8 +26,8 @@ export async function getFAQ(): Promise<FAQCategory[]> {
 }
 
 export async function getHelpArticles(): Promise<HelpArticleSummary[]> {
-  const { data } = await api.get<HelpArticleSummary[]>('/content/help/')
-  return data
+  const { data } = await api.get<PaginatedResponse<HelpArticleSummary> | HelpArticleSummary[]>('/content/help/')
+  return unwrapList(data)
 }
 
 export async function getHelpArticle(slug: string): Promise<HelpArticle> {
@@ -32,8 +37,8 @@ export async function getHelpArticle(slug: string): Promise<HelpArticle> {
 
 export async function getBlogPosts(category?: string): Promise<BlogPostSummary[]> {
   const params = category && category !== 'All' ? { category } : undefined
-  const { data } = await api.get<BlogPostSummary[]>('/content/blog/', { params })
-  return data
+  const { data } = await api.get<PaginatedResponse<BlogPostSummary> | BlogPostSummary[]>('/content/blog/', { params })
+  return unwrapList(data)
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPostDetail> {

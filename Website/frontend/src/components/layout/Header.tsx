@@ -130,9 +130,9 @@ export default function Header() {
             : 'bg-white/70 dark:bg-gray-950/70 backdrop-blur-md border-b border-transparent',
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-[68px] gap-6">
-            <Logo size="md" showTagline hideTextOnMobile className="shrink-0" />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 safe-x">
+          <div className="flex items-center justify-between h-14 sm:h-[68px] gap-3 sm:gap-6">
+            <Logo size="md" showTagline={false} className="shrink-0 min-w-0" />
 
             {/* Desktop nav — centered */}
             <nav className="hidden lg:flex items-center gap-0.5 absolute left-1/2 -translate-x-1/2">
@@ -191,15 +191,20 @@ export default function Header() {
                 </div>
               )}
 
-              {/* Mobile toggle */}
-              <button
-                type="button"
-                onClick={() => setMobileOpen(v => !v)}
-                className="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ml-1"
-                aria-label="Menu"
-              >
-                {mobileOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
-              </button>
+              {/* Mobile — dark mode + menu only */}
+              <div className="flex items-center gap-1 lg:hidden">
+                <IconBtn onClick={toggleTheme} label={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
+                  {theme === 'dark' ? <SunIcon className="w-5 h-5" /> : <MoonIcon className="w-5 h-5" />}
+                </IconBtn>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(v => !v)}
+                  className="p-2 rounded-xl text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
+                  aria-label="Menu"
+                >
+                  {mobileOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -221,7 +226,7 @@ export default function Header() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-[min(320px,85vw)] bg-white dark:bg-gray-950 shadow-2xl lg:hidden flex flex-col"
+              className="fixed top-0 right-0 bottom-0 z-50 w-[min(320px,100vw)] bg-white dark:bg-gray-950 shadow-2xl lg:hidden flex flex-col safe-top safe-bottom"
             >
               <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800">
                 <Logo size="sm" showTagline={false} onClick={() => setMobileOpen(false)} />
@@ -244,11 +249,21 @@ export default function Header() {
               </nav>
 
               <div className="p-4 border-t border-gray-100 dark:border-gray-800 space-y-3">
-                <div className="flex items-center gap-2">
-                  <IconBtn onClick={toggleTheme} label="Theme">
-                    {theme === 'dark' ? <SunIcon className="w-5 h-5" /> : <MoonIcon className="w-5 h-5" />}
-                  </IconBtn>
-                </div>
+                {isAuthenticated && (
+                  <Link
+                    to="/notifications"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    <BellIcon className="w-5 h-5 text-gray-400" />
+                    {t('dashboard.notifications')}
+                    {unread > 0 && (
+                      <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
+                        {unread}
+                      </span>
+                    )}
+                  </Link>
+                )}
                 {isAuthenticated ? (
                   <>
                     {admin ? (

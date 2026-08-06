@@ -9,7 +9,7 @@ import { MarketingPageLoading } from '@/components/layout/MarketingPageStates'
 import Card from '@/components/ui/Card'
 import { useCreateCampaignModal } from '@/contexts/CreateCampaignModalContext'
 import { useAuth } from '@/contexts/AuthContext'
-import { getCategories, getPublicStats } from '@/services/campaignService'
+import { getPublicStats } from '@/services/campaignService'
 import { getSiteSettings } from '@/services/contentService'
 import { formatCompactStat } from '@/lib/utils'
 
@@ -52,12 +52,6 @@ export default function AboutPage() {
     staleTime: 5 * 60 * 1000,
   })
 
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: getCategories,
-    staleTime: 10 * 60 * 1000,
-  })
-
   const { data: settings } = useQuery({
     queryKey: ['site-settings'],
     queryFn: getSiteSettings,
@@ -68,7 +62,7 @@ export default function AboutPage() {
     { value: stats ? formatCompactStat(stats.total_campaigns) : '—', label: 'Live Campaigns' },
     { value: stats ? formatCompactStat(stats.total_raised, 'currency') : '—', label: 'Total Raised' },
     { value: stats ? formatCompactStat(stats.total_donors) : '—', label: 'Donors' },
-    { value: stats ? String(stats.total_cities || categories?.length || '—') : '—', label: 'Cities Served' },
+    { value: stats ? String(stats.total_cities || '—') : '—', label: 'Cities Served' },
   ]
 
   const subtitle = settings?.about_tagline
@@ -163,23 +157,6 @@ export default function AboutPage() {
               </Card>
             ))}
           </div>
-
-          {categories && categories.length > 0 && (
-            <Card padding="lg">
-              <h3 className="font-bold">Cause Categories</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {categories.slice(0, 8).map(cat => (
-                  <Link
-                    key={cat.id}
-                    to={`/search?category=${cat.slug}`}
-                    className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-primary/10 hover:text-primary dark:bg-gray-800 dark:text-gray-300"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-              </div>
-            </Card>
-          )}
 
           <Card padding="lg">
             <UserGroupIcon className="h-8 w-8 text-primary" />

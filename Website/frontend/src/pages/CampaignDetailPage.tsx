@@ -10,26 +10,26 @@ import {
   UserGroupIcon,
   ClockIcon,
   DocumentIcon,
-  HeartIcon,
   CalendarDaysIcon,
   EyeIcon,
   TagIcon,
   ShieldCheckIcon,
   ChevronRightIcon,
+  ArrowsPointingOutIcon,
 } from '@heroicons/react/24/outline'
 import SEOHead from '../components/layout/SEOHead'
-import ProgressBar from '../components/ui/ProgressBar'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Textarea from '../components/ui/Textarea'
 import Modal from '../components/ui/Modal'
+import ImageLightbox from '../components/ui/ImageLightbox'
 import CampaignDonateCard from '../components/campaigns/CampaignDonateCard'
+import FundingProgressCard from '../components/campaigns/FundingProgressCard'
 import { getCampaign, addComment, reportCampaign } from '../services/campaignService'
-import { getCampaignDonations, getTopDonors } from '../services/donationService'
 import { formatCurrency, formatDate, formatRelativeTime, getImageUrl, getCampaignHeroImage, cn } from '../lib/utils'
 import { useAuth } from '../contexts/AuthContext'
-import type { Donation, UserPublic } from '../types'
+import type { UserPublic } from '../types'
 
 export default function CampaignDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -39,23 +39,13 @@ export default function CampaignDetailPage() {
   const [comment, setComment] = useState('')
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState('')
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string; caption?: string } | null>(null)
 
   const { data: campaign, isLoading } = useQuery({
     queryKey: ['campaign', slug],
     queryFn: () => getCampaign(slug!),
     enabled: !!slug,
-  })
-
-  const { data: donationsData } = useQuery({
-    queryKey: ['donations', slug],
-    queryFn: () => getCampaignDonations(slug!),
-    enabled: !!slug,
-  })
-
-  const { data: topDonors } = useQuery({
-    queryKey: ['top-donors', slug],
-    queryFn: () => getTopDonors(slug!),
-    enabled: !!slug,
+    refetchOnMount: 'always',
   })
 
   const commentMutation = useMutation({
@@ -86,8 +76,6 @@ export default function CampaignDetailPage() {
 
   if (!campaign) return <div className="text-center py-20">Campaign not found</div>
 
-  const donations = donationsData?.results ?? []
-  const avgDonation = campaign.donor_count > 0 ? campaign.raised_amount / campaign.donor_count : 0
   const heroImage = getCampaignHeroImage(campaign)
   const canDonate = campaign.status === 'approved' && campaign.days_left > 0
   const storyText = campaign.story || campaign.description
@@ -115,17 +103,25 @@ export default function CampaignDetailPage() {
             </div>
           )}
 
-          {/* Hero */}
-          <div className="relative h-56 overflow-hidden rounded-2xl shadow-xl sm:h-72 lg:h-80">
+          {/* Hero — click to view full image */}
+          <button
+            type="button"
+            className="group relative block h-56 w-full cursor-zoom-in overflow-hidden rounded-2xl shadow-xl sm:h-72 lg:h-80"
+            onClick={() => setLightbox({ src: heroImage, alt: campaign.title, caption: campaign.title })}
+            aria-label={`View full image for ${campaign.title}`}
+          >
             <img
               src={heroImage}
               alt={campaign.title}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20" />
-            <div className="absolute bottom-0 left-0 right-0 p-5 text-white sm:p-7">
+            <span className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+              <ArrowsPointingOutIcon className="h-4 w-4" />
+              View full
+            </span>
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 p-5 text-left text-white sm:p-7">
               <div className="mb-3 flex flex-wrap gap-2">
-                <Badge variant="primary">{campaign.category.name}</Badge>
                 {campaign.is_verified && (
                   <Badge variant="success">
                     <CheckBadgeIcon className="h-3 w-3" /> {t('campaign.verified')}
@@ -153,7 +149,7 @@ export default function CampaignDetailPage() {
                 </span>
               </div>
             </div>
-          </div>
+          </button>
 
           {/* Mobile donate card — visible without scrolling */}
           <div className="lg:hidden">
@@ -169,38 +165,7 @@ export default function CampaignDetailPage() {
             {/* Main column */}
             <div className="lg:col-span-2 space-y-6">
               {/* Funding stats */}
-              <Card className="overflow-hidden p-0">
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-500">Funding Progress</span>
-                    <span className="text-lg font-bold text-primary">{campaign.progress_percentage}%</span>
-                  </div>
-                  <ProgressBar value={campaign.progress_percentage} size="lg" />
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-gray-100 dark:border-gray-800">
-                  <StatBox label={t('campaign.raised')} value={formatCurrency(campaign.raised_amount)} highlight />
-                  <StatBox label={t('campaign.goal')} value={formatCurrency(campaign.goal_amount)} />
-                  <StatBox label="Remaining" value={formatCurrency(campaign.remaining_amount)} />
-                  <StatBox
-                    label="Avg. donation"
-                    value={avgDonation > 0 ? formatCurrency(avgDonation) : '—'}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-4 px-5 sm:px-6 py-4 bg-gray-50 dark:bg-gray-800/40 text-sm text-gray-600 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800">
-                  <span className="flex items-center gap-1.5">
-                    <UserGroupIcon className="h-4 w-4 text-primary" />
-                    <strong className="text-gray-900 dark:text-white">{campaign.donor_count}</strong> {t('campaign.donors')}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <ClockIcon className="h-4 w-4 text-primary" />
-                    <strong className="text-gray-900 dark:text-white">{campaign.days_left}</strong> {t('campaign.daysLeft')}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <CalendarDaysIcon className="h-4 w-4 text-primary" />
-                    Ends {formatDate(campaign.deadline, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                  </span>
-                </div>
-              </Card>
+              <FundingProgressCard campaign={campaign} />
 
               {/* Story */}
               <Card>
@@ -230,11 +195,22 @@ export default function CampaignDetailPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {campaign.gallery.map(img => (
                       <figure key={img.id} className="group relative overflow-hidden rounded-xl">
-                        <img
-                          src={getImageUrl(img.image)}
-                          alt={img.caption || 'Campaign photo'}
-                          className="h-36 w-full object-cover transition-transform group-hover:scale-105"
-                        />
+                        <button
+                          type="button"
+                          className="block w-full cursor-zoom-in"
+                          onClick={() => setLightbox({
+                            src: getImageUrl(img.image),
+                            alt: img.caption || 'Campaign photo',
+                            caption: img.caption || campaign.title,
+                          })}
+                          aria-label={img.caption ? `View ${img.caption}` : 'View campaign photo'}
+                        >
+                          <img
+                            src={getImageUrl(img.image)}
+                            alt={img.caption || 'Campaign photo'}
+                            className="h-36 w-full object-cover transition-transform group-hover:scale-105"
+                          />
+                        </button>
                         {img.caption && (
                           <figcaption className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1 text-xs text-white truncate">
                             {img.caption}
@@ -334,7 +310,6 @@ export default function CampaignDetailPage() {
               <Card>
                 <SectionTitle icon={TagIcon} title="Campaign Details" compact />
                 <dl className="space-y-3 text-sm">
-                  <DetailRow icon={TagIcon} label="Category" value={campaign.category.name} />
                   <DetailRow icon={MapPinIcon} label="Location" value={campaign.city ? `${campaign.city}, ${campaign.location}` : campaign.location} />
                   <DetailRow icon={CalendarDaysIcon} label="Deadline" value={formatDate(campaign.deadline)} />
                   <DetailRow icon={CalendarDaysIcon} label="Created" value={formatDate(campaign.created_at)} />
@@ -350,57 +325,6 @@ export default function CampaignDetailPage() {
                 <SectionTitle title="Campaign Organizer" compact />
                 <OwnerProfile owner={campaign.owner} location={campaign.city || campaign.location} />
               </Card>
-
-              {/* Recent donations */}
-              <Card>
-                <SectionTitle
-                  icon={HeartIcon}
-                  title="Recent Donations"
-                  subtitle={donations.length > 0 ? `${donations.length} recent` : undefined}
-                  compact
-                />
-                {donations.length > 0 ? (
-                  <div className="space-y-2">
-                    {donations.slice(0, 6).map(d => (
-                      <DonationRow key={d.id} donation={d} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-gray-50 dark:bg-gray-800/40 px-4 py-6 text-center">
-                    <HeartIcon className="mx-auto h-7 w-7 text-gray-300 dark:text-gray-600 mb-2" />
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">No donations yet</p>
-                    <p className="text-xs text-gray-500 mt-1">Be the first supporter</p>
-                  </div>
-                )}
-              </Card>
-
-              {/* Top donors */}
-              {topDonors && topDonors.length > 0 && (
-                <Card>
-                  <SectionTitle title="Top Supporters" compact />
-                  <div className="space-y-3">
-                    {topDonors.map((d, i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <span className={cn(
-                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                          i === 0 ? 'bg-amber-100 text-amber-700' : i === 1 ? 'bg-gray-200 text-gray-600' : i === 2 ? 'bg-orange-100 text-orange-700' : 'bg-primary/10 text-primary',
-                        )}>
-                          {i + 1}
-                        </span>
-                        {d.avatar ? (
-                          <img src={d.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
-                        ) : (
-                          <Avatar name={d.name} size="sm" />
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{d.name}</p>
-                        </div>
-                        <span className="text-sm font-bold text-primary">{formatCurrency(d.total)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              )}
 
               {/* Trust */}
               <Card className="bg-primary/5 border-primary/10">
@@ -421,7 +345,6 @@ export default function CampaignDetailPage() {
               <Card>
                 <SectionTitle icon={TagIcon} title="Campaign Details" compact />
                 <dl className="space-y-3 text-sm">
-                  <DetailRow icon={TagIcon} label="Category" value={campaign.category.name} />
                   <DetailRow icon={MapPinIcon} label="Location" value={campaign.city ? `${campaign.city}, ${campaign.location}` : campaign.location} />
                   <DetailRow icon={CalendarDaysIcon} label="Deadline" value={formatDate(campaign.deadline)} />
                   <DetailRow icon={UserGroupIcon} label="Donors" value={String(campaign.donor_count)} />
@@ -431,21 +354,6 @@ export default function CampaignDetailPage() {
               <Card>
                 <SectionTitle title="Campaign Organizer" compact />
                 <OwnerProfile owner={campaign.owner} location={campaign.city || campaign.location} />
-              </Card>
-
-              <Card>
-                <SectionTitle icon={HeartIcon} title="Recent Donations" compact />
-                {donations.length > 0 ? (
-                  <div className="space-y-2">
-                    {donations.slice(0, 4).map(d => (
-                      <DonationRow key={d.id} donation={d} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-gray-50 px-4 py-6 text-center dark:bg-gray-800/40">
-                    <p className="text-sm text-gray-500">No donations yet</p>
-                  </div>
-                )}
               </Card>
             </div>
           </div>
@@ -466,6 +374,14 @@ export default function CampaignDetailPage() {
           </div>
         </div>
       )}
+
+      <ImageLightbox
+        open={!!lightbox}
+        onClose={() => setLightbox(null)}
+        src={lightbox?.src ?? ''}
+        alt={lightbox?.alt ?? ''}
+        caption={lightbox?.caption}
+      />
 
       <Modal isOpen={reportOpen} onClose={() => setReportOpen(false)} title="Report Campaign">
         <Textarea value={reportReason} onChange={e => setReportReason(e.target.value)} placeholder="Reason for reporting..." />
@@ -501,17 +417,6 @@ function SectionTitle({
         <h2 className={cn('font-bold text-gray-900 dark:text-white', compact ? 'text-base' : 'text-xl')}>{title}</h2>
         {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
       </div>
-    </div>
-  )
-}
-
-function StatBox({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <div className="px-4 py-4 sm:px-5 border-r last:border-r-0 border-gray-100 dark:border-gray-800">
-      <p className={cn('text-lg sm:text-xl font-bold', highlight ? 'text-primary' : 'text-gray-900 dark:text-white')}>
-        {value}
-      </p>
-      <p className="text-xs text-gray-500 mt-0.5">{label}</p>
     </div>
   )
 }
@@ -605,24 +510,6 @@ function OwnerProfile({ owner, location }: { owner: UserPublic; location?: strin
           </span>
         )}
       </div>
-    </div>
-  )
-}
-
-function DonationRow({ donation }: { donation: Donation }) {
-  const name = donation.is_anonymous
-    ? 'Anonymous Donor'
-    : donation.donor_display_name ?? donation.donor?.full_name ?? 'Supporter'
-  const avatar = !donation.is_anonymous ? donation.donor?.avatar : undefined
-
-  return (
-    <div className="flex items-center gap-3 rounded-xl bg-gray-50 dark:bg-gray-800/40 px-3 py-2.5">
-      <Avatar name={name} src={avatar} size="sm" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-gray-900 dark:text-white">{name}</p>
-        <p className="text-xs text-gray-400">{formatRelativeTime(donation.created_at)}</p>
-      </div>
-      <span className="shrink-0 text-sm font-bold text-primary">{formatCurrency(donation.amount)}</span>
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import logging
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage, send_mail
 
 logger = logging.getLogger(__name__)
 
@@ -29,17 +29,18 @@ def send_contact_admin_notification(submission) -> bool:
         f'{"—" * 40}\n'
         f'{submission.message}\n'
         f'{"—" * 40}\n\n'
-        f'Reply directly to: {submission.email}'
+        f'Reply to this email to respond directly to {submission.name}.'
     )
 
     try:
-        send_mail(
+        email = EmailMessage(
             subject=subject,
-            message=body,
+            body=body,
             from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[notify_to],
-            fail_silently=False,
+            to=[notify_to],
+            reply_to=[submission.email],
         )
+        email.send(fail_silently=False)
         return True
     except Exception:
         logger.exception('Failed to send contact admin notification to %s', notify_to)
@@ -59,7 +60,7 @@ def send_contact_auto_reply(submission) -> bool:
         f'{"—" * 40}\n\n'
         f'If you need urgent help, reply to this email or call our support line.\n\n'
         f'— The ilacaawi Team\n'
-        f'East Africa\'s trusted crowdfunding platform'
+        f"East Africa's trusted crowdfunding platform"
     )
 
     try:

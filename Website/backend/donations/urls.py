@@ -4,6 +4,7 @@ from .views import (
     CampaignDonationsView,
     DonationCreateView,
     DonationHistoryView,
+    ReceiptDownloadView,
     ReceiptView,
     TopDonorsView,
 )
@@ -14,4 +15,5 @@ urlpatterns = [
     path('campaign/<slug:slug>/', CampaignDonationsView.as_view(), name='campaign_donations'),
     path('campaign/<slug:slug>/top-donors/', TopDonorsView.as_view(), name='top_donors'),
     path('receipt/<str:receipt_number>/', ReceiptView.as_view(), name='receipt'),
+    path('receipt/<str:receipt_number>/download/', ReceiptDownloadView.as_view(), name='receipt_download'),
 ]
