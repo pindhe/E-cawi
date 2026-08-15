@@ -282,6 +282,7 @@ This project is licensed under the **MIT License**.
 ---
 
 # ❤️ Developed By
+     -Nour Hassan Nour 
 
 ## ilacaawi Development Team
 
