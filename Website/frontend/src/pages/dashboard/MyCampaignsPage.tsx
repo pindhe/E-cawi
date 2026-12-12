@@ -106,7 +106,7 @@ export default function MyCampaignsPage() {
 
             <h1 className="text-3xl font-bold">My Campaigns</h1>
 
-            <p className="mt-1 text-gray-600 dark:text-gray-400">Manage campaigns you have created on ilacaawi.</p>
+            <p className="mt-1 text-gray-600 dark:text-gray-400">Manage campaigns you have created on E-cawi.</p>
 
           </div>
 

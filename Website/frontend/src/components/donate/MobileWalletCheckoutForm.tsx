@@ -137,7 +137,7 @@ export default function MobileWalletCheckoutForm({
           </div>
         </div>
 
-        <div className={cn('space-y-4 p-5', cfg.bg)}>
+        <div className={cn('space-y-4 p-4 sm:p-5', cfg.bg)}>
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Mobile number
@@ -149,7 +149,7 @@ export default function MobileWalletCheckoutForm({
               status === 'valid' && (provider === 'zaad' ? 'border-green-400' : 'border-orange-400'),
             )}>
               <span className={cn(
-                'flex items-center px-4 text-sm font-bold text-white',
+                'flex items-center px-3.5 text-sm font-bold text-white sm:px-4',
                 cfg.chip,
               )}>
                 63
@@ -163,10 +163,10 @@ export default function MobileWalletCheckoutForm({
                   const part = e.target.value.replace(/\D/g, '').slice(0, 7)
                   onPhoneChange(part ? `63${part}` : '')
                 }}
-                className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-lg font-semibold tracking-wide text-gray-900 placeholder:text-gray-300 focus:outline-none dark:text-white"
+                className="min-h-12 min-w-0 flex-1 bg-transparent px-3.5 py-3 text-lg font-semibold tracking-wide text-gray-900 placeholder:text-gray-300 focus:outline-none sm:px-4 sm:py-3.5 dark:text-white"
                 autoComplete="tel"
               />
-              <div className="flex items-center pr-4">
+              <div className="flex items-center pr-3.5 sm:pr-4">
                 <DevicePhoneMobileIcon className="h-5 w-5 text-gray-300" />
               </div>
             </div>

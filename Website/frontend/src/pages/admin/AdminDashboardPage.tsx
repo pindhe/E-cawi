@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
         className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-primary-dark p-6 sm:p-8 text-white shadow-xl"
       >
         <div className="relative z-10">
-          <p className="text-sm text-white/70 mb-1">ilacaawi Admin Console</p>
+          <p className="text-sm text-white/70 mb-1">E-cawi Admin Console</p>
           <h2 className="text-2xl sm:text-3xl font-bold mb-2">
             Welcome back, {user?.full_name?.split(' ')[0] ?? 'Admin'}
           </h2>

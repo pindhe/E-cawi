@@ -8,7 +8,7 @@ import {
 import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid'
 import toast from 'react-hot-toast'
 import type { Campaign } from '@/types'
-import { formatCurrency, getImageUrl, copyCampaignLink } from '@/lib/utils'
+import { formatCurrency, getCampaignHeroImage, copyCampaignLink } from '@/lib/utils'
 import { toggleFavorite } from '@/services/campaignService'
 import { useAuth } from '@/contexts/AuthContext'
 import ProgressBar from '@/components/ui/ProgressBar'
@@ -60,7 +60,7 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
         <div className="glass-card overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
           <div className="relative h-48 overflow-hidden">
             <img
-              src={getImageUrl(campaign.cover_image)}
+              src={getCampaignHeroImage(campaign)}
               alt={campaign.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
@@ -89,12 +89,12 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
 
             <ProgressBar value={campaign.progress_percentage} />
 
-            <div className="flex flex-col gap-2 text-sm sm:flex-row sm:justify-between sm:gap-4">
+            <div className="flex flex-col gap-2 text-sm tabular-nums sm:flex-row sm:justify-between sm:gap-4">
               <div>
                 <span className="font-bold text-primary">{formatCurrency(campaign.raised_amount)}</span>
-                <span className="text-gray-500"> {t('campaign.raised')}</span>
+                <span className="text-gray-500 dark:text-gray-400"> {t('campaign.raised')}</span>
               </div>
-              <div className="text-gray-500">
+              <div className="text-gray-500 dark:text-gray-400">
                 {t('campaign.goal')}: {formatCurrency(campaign.goal_amount)}
               </div>
             </div>
@@ -111,11 +111,11 @@ export default function CampaignCard({ campaign, index = 0, onFavoriteChange }: 
             </div>
 
             <div className="flex gap-2 pt-2">
-              <Button size="sm" className="flex-1">{t('campaign.donate')}</Button>
-              <button onClick={handleShare} className="min-h-10 min-w-10 p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Share">
+              <Button size="sm" className="min-h-11 flex-1 sm:min-h-10">{t('campaign.donate')}</Button>
+              <button onClick={handleShare} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-200 p-2 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800 sm:min-h-10 sm:min-w-10" aria-label="Share">
                 <ShareIcon className="w-5 h-5" />
               </button>
-              <button onClick={handleFavorite} className="min-h-10 min-w-10 p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Favorite">
+              <button onClick={handleFavorite} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-200 p-2 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800 sm:min-h-10 sm:min-w-10" aria-label="Favorite">
                 {campaign.is_favorited ? (
                   <HeartSolid className="w-5 h-5 text-red-500" />
                 ) : (

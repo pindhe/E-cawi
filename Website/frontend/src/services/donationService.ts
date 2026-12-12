@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { calculateProgress } from '@/lib/utils'
-import type { Campaign, DonateData, Donation, DonationWithPayment, PaginatedResponse } from '@/types'
+import type { Campaign, DonateData, Donation, DonationWithPayment, PaginatedResponse, TopDonor } from '@/types'
 
 export async function createDonation(donationData: DonateData): Promise<DonationWithPayment> {
   const { data } = await api.post<DonationWithPayment>('/donations/', {
@@ -41,9 +41,21 @@ export async function refreshCampaignAfterDonation(
   }
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['campaign', slug] }),
+    queryClient.invalidateQueries({ queryKey: ['campaign-donations', slug] }),
+    queryClient.invalidateQueries({ queryKey: ['campaign-top-donors', slug] }),
     queryClient.invalidateQueries({ queryKey: ['campaigns'] }),
     queryClient.invalidateQueries({ queryKey: ['public-stats'] }),
   ])
+}
+
+export async function getCampaignDonations(slug: string, limit = 50): Promise<Donation[]> {
+  const { data } = await api.get<Donation[]>(`/donations/campaign/${slug}/`, { params: { limit } })
+  return data
+}
+
+export async function getCampaignTopDonors(slug: string): Promise<TopDonor[]> {
+  const { data } = await api.get<TopDonor[]>(`/donations/campaign/${slug}/top-donors/`)
+  return data
 }
 
 export async function getDonationHistory(page = 1): Promise<PaginatedResponse<Donation>> {

@@ -24,7 +24,6 @@ import AdminCampaignsPage from '@/pages/admin/AdminCampaignsPage'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import AdminReportsPage from '@/pages/admin/AdminReportsPage'
 import AboutPage from '@/pages/AboutPage'
-import ContactPage from '@/pages/ContactPage'
 import FAQPage from '@/pages/FAQPage'
 import PrivacyPage from '@/pages/PrivacyPage'
 import TermsPage from '@/pages/TermsPage'
@@ -73,8 +72,6 @@ export default function App() {
                 <Route path="reset-password" element={<ResetPasswordPage />} />
                 <Route path="about" element={<AboutPage />} />
                 <Route path="About" element={<Navigate to="/about" replace />} />
-                <Route path="contact" element={<ContactPage />} />
-                <Route path="Contact" element={<Navigate to="/contact" replace />} />
                 <Route path="faq" element={<FAQPage />} />
                 <Route path="FAQ" element={<Navigate to="/faq" replace />} />
                 <Route path="privacy" element={<PrivacyPage />} />

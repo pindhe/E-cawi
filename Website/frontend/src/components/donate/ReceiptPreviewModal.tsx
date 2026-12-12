@@ -83,7 +83,7 @@ export default function ReceiptPreviewModal({
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `ilacaawi-receipt-${data.receiptNumber}.html`
+    link.download = `e-cawi-receipt-${data.receiptNumber}.html`
     link.click()
     URL.revokeObjectURL(url)
     toast.success('Receipt saved')

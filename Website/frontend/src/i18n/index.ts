@@ -41,7 +41,7 @@ const resources = {
       },
       footer: {
         quickLinks: 'Quick Links', newsletter: 'Newsletter', subscribe: 'Subscribe',
-        emailPlaceholder: 'Enter your email', copyright: '© 2026 ilacaawi. All rights reserved.',
+        emailPlaceholder: 'Enter your email', copyright: '© 2026 E-cawi. All rights reserved.',
         faq: 'FAQ', privacy: 'Privacy Policy', terms: 'Terms of Service', help: 'Help Center', blog: 'Blog',
         description: 'East Africa\'s trusted crowdfunding platform for medical, education, emergency, and community causes.',
         followUs: 'Follow Us', newsletterDesc: 'Get updates on new campaigns, success stories, and community impact.',

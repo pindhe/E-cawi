@@ -193,14 +193,14 @@ export default function AdminCampaignsPage() {
       {/* Toolbar */}
       <Card padding="sm" className="!p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:pb-0">
             {filterTabs.map(tab => (
               <button
                 key={tab.value}
                 type="button"
                 onClick={() => setFilter(tab.value)}
                 className={cn(
-                  'rounded-xl px-3.5 py-2 text-sm font-medium transition',
+                  'min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition',
                   statusFilter === tab.value
                     ? 'bg-primary text-white shadow-md shadow-primary/25'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700',

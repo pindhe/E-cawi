@@ -256,10 +256,10 @@ export default function MobileWalletModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center"
+        className="fixed inset-0 z-[9999] flex min-h-dvh w-screen items-center justify-center p-3 sm:p-4"
       >
         <div
-          className="absolute inset-0 min-h-screen w-full bg-black/60 backdrop-blur-xl"
+          className="absolute inset-0 min-h-dvh w-full bg-black/60 backdrop-blur-xl"
           onClick={onClose}
           aria-hidden
         />
@@ -269,25 +269,25 @@ export default function MobileWalletModal({
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.92, opacity: 0, y: 20 }}
           transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-          className="relative z-10 mx-4 w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-gray-900"
+          className="relative z-10 max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white shadow-2xl dark:bg-gray-900"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wallet-modal-title"
           onClick={e => e.stopPropagation()}
         >
-          <div className={cn('relative px-6 pb-6 pt-8 text-center text-white', cfg.header)}>
+          <div className={cn('relative px-5 pb-5 pt-7 text-center text-white sm:px-6 sm:pb-6 sm:pt-8', cfg.header)}>
             <button
               type="button"
               onClick={onClose}
               disabled={loading || step === 'success'}
-              className="absolute right-3 top-3 rounded-full p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white disabled:opacity-40"
+              className="absolute right-2.5 top-2.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition hover:bg-white/20 hover:text-white disabled:opacity-40"
               aria-label="Back to phone number"
             >
               <XMarkIcon className="h-5 w-5" />
             </button>
 
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur-sm">
-              <span className="text-2xl font-black tracking-tight">{cfg.badge}</span>
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur-sm sm:h-16 sm:w-16">
+              <span className="text-xl font-black tracking-tight sm:text-2xl">{cfg.badge}</span>
             </div>
             <h2 id="wallet-modal-title" className="text-lg font-bold">{cfg.label} Payment</h2>
             <p className="mt-0.5 font-mono text-sm tracking-wider text-white/90">{maskedPhone}</p>
@@ -296,7 +296,7 @@ export default function MobileWalletModal({
             </p>
           </div>
 
-          <div className="relative px-6 py-8">
+          <div className="relative px-4 py-6 sm:px-6 sm:py-8">
             {step === 'pin' && (
               <div className="space-y-5">
                 <StepIntro
@@ -394,12 +394,12 @@ export default function MobileWalletModal({
                   Pay {formatCurrency(checkoutData.amount)}
                 </Button>
 
-                <div className="flex items-center justify-between border-t border-gray-100 pt-4 text-xs dark:border-gray-800">
+                <div className="flex items-center justify-between border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
                   <button
                     type="button"
                     onClick={goBackToPin}
                     disabled={otpPaying}
-                    className="font-medium text-gray-500 transition hover:text-gray-800 disabled:opacity-40 dark:hover:text-gray-200"
+                    className="inline-flex min-h-11 items-center px-2 font-medium text-gray-500 transition hover:text-gray-800 disabled:opacity-40 dark:hover:text-gray-200"
                   >
                     ← Change PIN
                   </button>
@@ -408,7 +408,7 @@ export default function MobileWalletModal({
                     onClick={handleResendOtp}
                     disabled={countdown > 0 || otpPaying}
                     className={cn(
-                      'font-semibold transition disabled:opacity-40',
+                      'inline-flex min-h-11 items-center px-2 font-semibold transition disabled:opacity-40',
                       countdown > 0 ? 'text-gray-400' : cfg.accent,
                     )}
                   >
@@ -440,7 +440,7 @@ export default function MobileWalletModal({
             <div className="border-t border-gray-100 px-6 py-3 dark:border-gray-800">
               <p className="flex items-center justify-center gap-1.5 text-xs text-gray-400">
                 <ShieldCheckIcon className="h-3.5 w-3.5" />
-                Secured by {cfg.label} & ilacaawi
+                Secured by {cfg.label} & E-cawi
               </p>
             </div>
           )}

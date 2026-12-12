@@ -1,5 +1,5 @@
 import api from '@/lib/api'
-import type { Campaign, CampaignComment, CampaignFilters, Category, PaginatedResponse, PublicStats } from '@/types'
+import type { Campaign, CampaignComment, CampaignFilters, Category, LocationOption, PaginatedResponse, PublicStats } from '@/types'
 
 export async function getCampaigns(filters?: CampaignFilters): Promise<PaginatedResponse<Campaign>> {
   const { data } = await api.get<PaginatedResponse<Campaign>>('/campaigns/', { params: filters })
@@ -41,6 +41,11 @@ export async function updateCampaign(slug: string, payload: UpdateCampaignPayloa
 
 export async function getCategories(): Promise<Category[]> {
   const { data } = await api.get<Category[]>('/campaigns/categories/')
+  return data
+}
+
+export async function getLocations(): Promise<LocationOption[]> {
+  const { data } = await api.get<LocationOption[]>('/campaigns/locations/')
   return data
 }
 

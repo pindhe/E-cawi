@@ -2,23 +2,63 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Bars3Icon, XMarkIcon, SunIcon, MoonIcon, BellIcon,
+  Bars3Icon,
+  XMarkIcon,
+  SunIcon,
+  MoonIcon,
+  BellIcon,
   ArrowRightOnRectangleIcon,
-  UserPlusIcon,
-  ShieldCheckIcon, HomeIcon, InformationCircleIcon, MegaphoneIcon,
-  EnvelopeIcon, Cog6ToothIcon,
+  PlusIcon,
+  ShieldCheckIcon,
+  HomeIcon,
+  InformationCircleIcon,
+  MegaphoneIcon,
+  Cog6ToothIcon,
+  ArrowRightIcon,
 } from '@heroicons/react/24/outline'
 import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { getUnreadCount } from '@/services/notificationService'
 import { cn } from '@/lib/utils'
 import Logo from '@/components/ui/Logo'
 import UserAccountMenu from '@/components/auth/UserAccountMenu'
 import { isAdminUser } from '@/lib/authUtils'
 
-function NavLink({
+function DesktopNavLink({
+  to,
+  label,
+  active,
+}: {
+  to: string
+  label: string
+  active: boolean
+}) {
+  return (
+    <Link
+      to={to}
+      className={cn(
+        'relative inline-flex items-center px-3.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-200',
+        active
+          ? 'text-slate-950 dark:text-white font-semibold'
+          : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white',
+      )}
+    >
+      <span>{label}</span>
+      {active && (
+        <motion.span
+          layoutId="header-nav-underline"
+          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+          className="absolute inset-x-3.5 -bottom-[1px] h-[2px] rounded-full bg-primary"
+        />
+      )}
+    </Link>
+  )
+}
+
+function MobileNavLink({
   to,
   label,
   icon: Icon,
@@ -36,20 +76,14 @@ function NavLink({
       to={to}
       onClick={onClick}
       className={cn(
-        'group relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200',
+        'flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
         active
-          ? 'text-primary bg-primary/10'
-          : 'text-gray-600 dark:text-gray-300 hover:text-primary hover:bg-gray-100/80 dark:hover:bg-gray-800/80',
+          ? 'bg-slate-100 text-slate-950 font-semibold dark:bg-slate-800/90 dark:text-white'
+          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:text-white',
       )}
     >
-      <Icon className={cn('w-[18px] h-[18px]', active && 'text-primary')} />
+      <Icon className={cn('w-5 h-5 shrink-0', active ? 'text-primary' : 'text-slate-400')} />
       <span>{label}</span>
-      {active && (
-        <motion.span
-          layoutId="nav-indicator"
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
-        />
-      )}
     </Link>
   )
 }
@@ -72,7 +106,7 @@ function IconBtn({
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-primary dark:text-gray-300 dark:hover:bg-gray-800 md:min-h-0 md:min-w-0 md:p-2',
+        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-transparent text-slate-600 transition-colors hover:border-slate-200 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:border-slate-800 dark:hover:bg-slate-800 dark:hover:text-white',
         className,
       )}
     >
@@ -85,6 +119,7 @@ export default function Header() {
   const { t } = useTranslation()
   const { user, isAuthenticated, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const openCreateModal = useOpenCreateCampaignFromHere()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -97,7 +132,7 @@ export default function Header() {
   })
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
+    const onScroll = () => setScrolled(window.scrollY > 10)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -113,9 +148,13 @@ export default function Header() {
 
   const navItems = [
     { to: '/', label: t('nav.home'), icon: HomeIcon, match: (p: string) => p === '/' },
+    {
+      to: '/search',
+      label: t('nav.campaigns'),
+      icon: MegaphoneIcon,
+      match: (p: string) => p.startsWith('/search') || (p.startsWith('/campaigns/') && !p.includes('/create')),
+    },
     { to: '/about', label: t('nav.about'), icon: InformationCircleIcon, match: (p: string) => p === '/about' },
-    { to: '/search', label: t('nav.campaigns'), icon: MegaphoneIcon, match: (p: string) => p.startsWith('/search') || (p.startsWith('/campaigns/') && !p.includes('/create')) },
-    { to: '/contact', label: t('nav.contact'), icon: EnvelopeIcon, match: (p: string) => p === '/contact' },
   ]
 
   const admin = isAdminUser(user)
@@ -124,85 +163,117 @@ export default function Header() {
     <>
       <header
         className={cn(
-          'sticky top-0 z-50 transition-all duration-300',
+          'sticky top-0 z-50 border-b transition-all duration-200',
           scrolled
-            ? 'bg-white/90 dark:bg-gray-950/90 backdrop-blur-xl shadow-sm border-b border-gray-200/60 dark:border-gray-800/60'
-            : 'bg-white/70 dark:bg-gray-950/70 backdrop-blur-md border-b border-transparent',
+            ? 'bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-xl border-slate-200/90 dark:border-slate-800/90 shadow-[0_1px_12px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_12px_rgba(0,0,0,0.35)]'
+            : 'bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-md border-slate-200/60 dark:border-slate-800/60',
         )}
       >
-        <div className="max-w-7xl mx-auto px-3 md:px-6 lg:px-8 safe-x">
-          <div className="flex items-center justify-between h-12 md:h-14 lg:h-[68px] gap-2 md:gap-6">
-            <Logo size="md" showTagline={false} className="shrink-0 min-w-0" />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 safe-x">
+          <div className="flex h-14 items-center justify-between gap-3 lg:h-[70px] lg:gap-4">
+            {/* Left zone: Clean Brand Mark */}
+            <Logo size="md" showTagline={false} className="shrink-0" />
 
-            {/* Desktop nav — centered */}
-            <nav className="hidden lg:flex items-center gap-0.5 absolute left-1/2 -translate-x-1/2">
+            {/* Center zone: Clean flow-aligned Desktop Navigation */}
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
               {navItems.map(item => (
-                <NavLink
+                <DesktopNavLink
                   key={item.to}
                   to={item.to}
                   label={item.label}
-                  icon={item.icon}
                   active={item.match(location.pathname)}
                 />
               ))}
             </nav>
 
-            {/* Right actions */}
-            <div className="flex items-center gap-1 ml-auto">
-              <div className="hidden md:flex items-center gap-0.5 mr-1">
-                <IconBtn onClick={toggleTheme} label="Theme">
-                  {theme === 'dark' ? <SunIcon className="w-[18px] h-[18px]" /> : <MoonIcon className="w-[18px] h-[18px]" />}
+            {/* Right zone: Theme, Notifications & Auth / Campaign CTA */}
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="hidden md:flex items-center gap-1">
+                <IconBtn
+                  onClick={toggleTheme}
+                  label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {theme === 'dark' ? (
+                    <SunIcon className="h-[18px] w-[18px]" />
+                  ) : (
+                    <MoonIcon className="h-[18px] w-[18px]" />
+                  )}
                 </IconBtn>
+
                 {isAuthenticated && (
                   <Link
                     to="/notifications"
                     aria-label="Notifications"
-                    className="relative p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary transition-colors"
+                    className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-transparent text-slate-600 transition-colors hover:border-slate-200 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:border-slate-800 dark:hover:bg-slate-800 dark:hover:text-white"
                   >
-                    <BellIcon className="w-[18px] h-[18px]" />
+                    <BellIcon className="h-[18px] w-[18px]" />
                     {unread > 0 && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white dark:ring-gray-950" />
+                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-white dark:ring-[#0b1120]" />
                     )}
                   </Link>
                 )}
               </div>
 
-              <div className="hidden md:block w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
+              <div className="hidden md:block h-5 w-px bg-slate-200 dark:bg-slate-800 mx-1" />
 
               {isAuthenticated ? (
-                <div className="hidden md:flex items-center gap-2">
+                <div className="hidden md:flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={openCreateModal}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 shadow-sm shadow-primary/20 transition-colors hover:bg-primary-dark"
+                  >
+                    <PlusIcon className="h-4 w-4 shrink-0" />
+                    <span>{t('nav.createCampaign')}</span>
+                  </button>
                   <UserAccountMenu />
                 </div>
               ) : (
                 <div className="hidden md:flex items-center gap-2">
                   <Link
                     to="/login"
-                    className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary transition-colors"
+                    className="inline-flex h-9 items-center px-3.5 text-sm font-medium text-slate-700 whitespace-nowrap shrink-0 rounded-lg transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
                   >
                     {t('nav.login')}
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark shadow-md shadow-primary/20 transition-all"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-white whitespace-nowrap shrink-0 shadow-sm shadow-primary/20 transition-colors hover:bg-primary-dark"
                   >
-                    <UserPlusIcon className="w-4 h-4" />
-                    {t('nav.register')}
+                    <span>{t('nav.createCampaign')}</span>
+                    <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 </div>
               )}
 
-              {/* Mobile — dark mode + menu only */}
+              {/* Mobile controls */}
               <div className="flex items-center gap-1 lg:hidden">
-                <IconBtn onClick={toggleTheme} label={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
-                  {theme === 'dark' ? <SunIcon className="w-5 h-5" /> : <MoonIcon className="w-5 h-5" />}
+                {isAuthenticated && (
+                  <Link
+                    to="/notifications"
+                    aria-label="Notifications"
+                    className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white md:hidden"
+                  >
+                    <BellIcon className="h-5 w-5" />
+                    {unread > 0 && (
+                      <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-white dark:ring-[#0b1120]" />
+                    )}
+                  </Link>
+                )}
+                <IconBtn
+                  onClick={toggleTheme}
+                  label={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                  className="h-11 w-11 md:hidden"
+                >
+                  {theme === 'dark' ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
                 </IconBtn>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(v => !v)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2.5 text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200/80 text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800"
                   aria-label="Menu"
                 >
-                  {mobileOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
+                  {mobileOpen ? <XMarkIcon className="h-5 w-5" /> : <Bars3Icon className="h-5 w-5" />}
                 </button>
               </div>
             </div>
@@ -210,7 +281,7 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile menu overlay */}
+      {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -218,26 +289,31 @@ export default function Header() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-sm lg:hidden"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-[min(320px,100vw)] bg-white dark:bg-gray-950 shadow-2xl lg:hidden flex flex-col safe-top safe-bottom"
+              transition={{ type: 'spring', damping: 30, stiffness: 340 }}
+              className="fixed top-0 right-0 bottom-0 z-50 flex w-[min(320px,100vw)] flex-col bg-white shadow-2xl dark:bg-[#0b1120] lg:hidden safe-top safe-bottom"
             >
-              <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800">
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
                 <Logo size="sm" showTagline={false} onClick={() => setMobileOpen(false)} />
-                <button type="button" onClick={() => setMobileOpen(false)} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
-                  <XMarkIcon className="w-5 h-5" />
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <XMarkIcon className="h-5 w-5" />
                 </button>
               </div>
 
               <nav className="flex-1 overflow-y-auto p-4 space-y-1">
                 {navItems.map(item => (
-                  <NavLink
+                  <MobileNavLink
                     key={item.to}
                     to={item.to}
                     label={item.label}
@@ -246,53 +322,96 @@ export default function Header() {
                     onClick={() => setMobileOpen(false)}
                   />
                 ))}
+
+                {isAuthenticated && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false)
+                      openCreateModal()
+                    }}
+                    className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+                  >
+                    <PlusIcon className="h-4 w-4" />
+                    <span>{t('nav.createCampaign')}</span>
+                  </button>
+                )}
               </nav>
 
-              <div className="p-4 border-t border-gray-100 dark:border-gray-800 space-y-3">
+              <div className="border-t border-slate-200 p-4 space-y-2 dark:border-slate-800">
                 {isAuthenticated && (
                   <Link
                     to="/notifications"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800"
+                    className="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    <BellIcon className="w-5 h-5 text-gray-400" />
-                    {t('dashboard.notifications')}
+                    <BellIcon className="h-5 w-5 text-slate-400" />
+                    <span>{t('dashboard.notifications')}</span>
                     {unread > 0 && (
-                      <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">
                         {unread}
                       </span>
                     )}
                   </Link>
                 )}
+
                 {isAuthenticated ? (
                   <>
                     {admin ? (
-                      <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
-                        <ShieldCheckIcon className="w-5 h-5 text-gray-400" />
-                        {t('nav.admin')}
+                      <Link
+                        to="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <ShieldCheckIcon className="h-5 w-5 text-slate-400" />
+                        <span>{t('nav.admin')}</span>
                       </Link>
                     ) : (
                       <>
-                        <Link to="/my-campaigns" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
-                          <MegaphoneIcon className="w-5 h-5 text-gray-400" />
-                          {t('dashboard.myCampaigns')}
+                        <Link
+                          to="/my-campaigns"
+                          onClick={() => setMobileOpen(false)}
+                          className="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <MegaphoneIcon className="h-5 w-5 text-slate-400" />
+                          <span>{t('dashboard.myCampaigns')}</span>
                         </Link>
-                        <Link to="/settings" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800">
-                          <Cog6ToothIcon className="w-5 h-5 text-gray-400" />
-                          {t('dashboard.settings')}
+                        <Link
+                          to="/settings"
+                          onClick={() => setMobileOpen(false)}
+                          className="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <Cog6ToothIcon className="h-5 w-5 text-slate-400" />
+                          <span>{t('dashboard.settings')}</span>
                         </Link>
                       </>
                     )}
-                    <button type="button" onClick={() => { logout(); setMobileOpen(false) }} className="flex w-full items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">
-                      <ArrowRightOnRectangleIcon className="w-5 h-5" /> {t('nav.logout')}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout()
+                        setMobileOpen(false)
+                      }}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    >
+                      <ArrowRightOnRectangleIcon className="h-5 w-5" />
+                      <span>{t('nav.logout')}</span>
                     </button>
                   </>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link to="/login" onClick={() => setMobileOpen(false)} className="py-3 text-center rounded-xl border border-gray-200 dark:border-gray-700 font-medium">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-11 items-center justify-center rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
                       {t('nav.login')}
                     </Link>
-                    <Link to="/register" onClick={() => setMobileOpen(false)} className="py-3 text-center rounded-xl bg-primary text-white font-semibold">
+                    <Link
+                      to="/register"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-11 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-white hover:bg-primary-dark"
+                    >
                       {t('nav.register')}
                     </Link>
                   </div>

@@ -8,7 +8,8 @@
   --color-secondary: #16A34A;
   --color-accent: #F59E0B;
   --color-brand-heart: #FF4B4B;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
 }
 
 :root {
@@ -16,17 +17,17 @@
   --text: #0f172a;
   --text-muted: #64748b;
   --border: #e2e8f0;
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(226, 232, 240, 0.85);
 }
 
 .dark {
-  --bg: #0f172a;
+  --bg: #0b1120;
   --text: #f8fafc;
   --text-muted: #94a3b8;
-  --border: #334155;
-  --glass-bg: rgba(15, 23, 42, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --border: #1e293b;
+  --glass-bg: rgba(15, 23, 42, 0.78);
+  --glass-border: rgba(51, 65, 85, 0.7);
 }
 
 * {
@@ -45,6 +46,15 @@ body {
   color: var(--text);
   transition: background-color 0.3s, color 0.3s;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+h1, h2 {
+  text-wrap: balance;
 }
 
 /* Safe area for notched phones */
@@ -59,6 +69,23 @@ body {
 .safe-x {
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  touch-action: manipulation;
 }
 
 .glass-card {

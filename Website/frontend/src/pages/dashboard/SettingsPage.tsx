@@ -155,7 +155,7 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/80 dark:bg-gray-950">
-      <SEOHead title="Settings" description="Manage your ilacaawi account, notifications, and security." />
+      <SEOHead title="Settings" description="Manage your E-cawi account, notifications, and security." />
 
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
@@ -215,7 +215,7 @@ export default function SettingsPage() {
           <SectionHeader
             icon={BellAlertIcon}
             title="Notifications"
-            subtitle="Choose how ilacaawi keeps you updated"
+            subtitle="Choose how E-cawi keeps you updated"
           />
           <div className="space-y-6">
             <div className={cn(

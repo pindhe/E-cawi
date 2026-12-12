@@ -1,24 +1,44 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
+import {
+  ArrowRightIcon,
+  CheckBadgeIcon,
+  MapPinIcon,
+  ShieldCheckIcon,
+} from '@heroicons/react/24/outline'
 import SearchBar from '@/components/campaigns/SearchBar'
 import Button from '@/components/ui/Button'
+import ProgressBar from '@/components/ui/ProgressBar'
 import { useOpenCreateCampaignFromHere } from '@/hooks/useOpenCreateCampaignFromHere'
 import { useAuth } from '@/contexts/AuthContext'
-import { getCampaigns, getPublicStats } from '@/services/campaignService'
-import { formatCompactStat } from '@/lib/utils'
-import { COMMUNITY_BG_SLIDES } from '@/assets/communityImages'
+import { getCampaigns } from '@/services/campaignService'
+import { formatCurrency } from '@/lib/utils'
+import { HERO_EDUCATION_IMAGE, HERO_FEATURE_IMAGE } from '@/assets/communityImages'
 import type { Campaign } from '@/types'
+
+const HERO_FRAMES = [
+  {
+    url: HERO_FEATURE_IMAGE,
+    alt: 'Doctors and community leaders meeting families outside Hargeisa Community Health Center',
+    label: 'Hargeisa Medical Outreach',
+  },
+  {
+    url: HERO_EDUCATION_IMAGE,
+    alt: 'Students smiling inside a sunlit newly built primary school classroom',
+    label: 'Burao School Rebuild',
+  },
+]
 
 export default function HeroSection() {
   const { t } = useTranslation()
   const openCreateModal = useOpenCreateCampaignFromHere()
   const { isAuthenticated } = useAuth()
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [frameIndex, setFrameIndex] = useState(0)
 
-  const { data: featuredCampaign } = useQuery({
+  const { data: featuredCampaign, isLoading: featuredLoading } = useQuery({
     queryKey: ['hero-featured-campaign'],
     queryFn: async () => {
       const data = await getCampaigns({ featured: true, page_size: 1 })
@@ -27,189 +47,254 @@ export default function HeroSection() {
     staleTime: 5 * 60 * 1000,
   })
 
-  const { data: stats } = useQuery({
-    queryKey: ['public-stats'],
-    queryFn: getPublicStats,
-    staleTime: 5 * 60 * 1000,
-  })
-
-  const slides = COMMUNITY_BG_SLIDES
-
-  const statItems = useMemo(() => [
-    { label: 'Campaigns', value: stats ? formatCompactStat(stats.total_campaigns) : '—' },
-    { label: 'Raised', value: stats ? formatCompactStat(stats.total_raised, 'currency') : '—' },
-    { label: 'Donors', value: stats ? formatCompactStat(stats.total_donors) : '—' },
-    { label: 'Cities', value: stats ? String(stats.total_cities) : '—' },
-  ], [stats])
-
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveIndex(prev => (prev + 1) % slides.length)
-    }, 6000)
+      setFrameIndex(prev => (prev + 1) % HERO_FRAMES.length)
+    }, 7000)
     return () => clearInterval(timer)
-  }, [slides.length])
+  }, [])
 
-  const activeSlide = slides[activeIndex]
   const campaign = featuredCampaign as Campaign | null | undefined
+  const activeFrame = HERO_FRAMES[frameIndex]
 
   return (
-    <section className="relative flex min-h-[72vh] items-center overflow-hidden sm:min-h-[80vh] lg:min-h-[85vh]">
-      <div className="absolute inset-0">
-        <AnimatePresence mode="sync">
-          <motion.div
-            key={activeIndex}
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: 'easeOut' }}
-            className="absolute inset-0"
-          >
-            <img
-              src={activeSlide.url}
-              alt={activeSlide.alt}
-              className="h-full w-full object-cover object-center"
-              loading={activeIndex === 0 ? 'eager' : 'lazy'}
-            />
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/65 to-black/50" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/45" />
-        <div className="absolute inset-0 bg-primary/15 mix-blend-multiply" />
-
-        {campaign && (
-          <motion.div
-            key={`campaign-${campaign.slug}`}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="absolute bottom-24 left-3 z-10 hidden max-w-md sm:left-8 md:block"
-          >
-            <Link
-              to={`/campaigns/${campaign.slug}`}
-              className="group block rounded-2xl border border-white/20 bg-black/45 p-4 backdrop-blur-md transition-colors hover:bg-black/60"
+    <section className="relative border-b border-slate-200/80 bg-[#fafaf9] dark:border-slate-800/80 dark:bg-[#090d16]">
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 sm:pt-12 sm:pb-14 lg:px-8 lg:pt-16 lg:pb-16 safe-x">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Proposition, Search & Primary CTA */}
+          <div className="lg:col-span-6">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary sm:text-sm"
             >
-              <span className="text-xs font-medium uppercase tracking-wide text-primary">
-                Featured Campaign
-              </span>
-              <p className="mt-1 line-clamp-2 font-semibold text-white transition-colors group-hover:text-primary">
-                {campaign.title}
-              </p>
-              <p className="mt-2 text-sm text-white/70">
-                {formatCompactStat(campaign.raised_amount, 'currency')} raised · {campaign.progress_percentage}% funded
-              </p>
-            </Link>
-          </motion.div>
-        )}
-      </div>
+              <ShieldCheckIcon className="h-4 w-4 shrink-0" />
+              <span>East Africa Crowdfunding · Verified Local Relief</span>
+            </motion.p>
 
-      <div className="pointer-events-none absolute top-16 right-4 h-40 w-40 rounded-full bg-primary/20 blur-3xl sm:top-20 sm:right-10 sm:h-64 sm:w-64" />
-      <div className="pointer-events-none absolute bottom-16 left-4 h-48 w-48 rounded-full bg-secondary/20 blur-3xl sm:bottom-20 sm:left-10 sm:h-80 sm:w-80" />
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 text-center safe-x sm:px-6 sm:py-20 lg:px-8 lg:py-28">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white/90 backdrop-blur-md sm:mb-6 sm:px-4 sm:text-sm"
-        >
-          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary" />
-          <span className="truncate">East Africa&apos;s #1 Crowdfunding Platform</span>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.6 }}
-          className="mb-4 text-3xl font-bold leading-tight text-white sm:mb-6 sm:text-5xl lg:text-7xl"
-        >
-          {t('hero.title')}
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="mx-auto mb-8 max-w-2xl px-1 text-base leading-relaxed text-white/85 sm:mb-10 sm:text-xl"
-        >
-          {t('hero.subtitle')}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="pointer-events-auto mx-auto mb-8 max-w-2xl px-1 [&_input]:border-white/30 [&_input]:bg-white/95 [&_input]:text-gray-900 [&_input]:placeholder:text-gray-400"
-        >
-          <SearchBar large />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="pointer-events-auto mx-auto mb-10 flex w-full max-w-md flex-col gap-3 px-1 sm:mb-16 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4"
-        >
-          <Link to="/search" className="w-full sm:w-auto">
-            <Button size="lg" fullWidth className="sm:min-w-[180px] sm:w-auto">{t('hero.cta')}</Button>
-          </Link>
-          {isAuthenticated ? (
-            <Button
-              size="lg"
-              variant="outline"
-              fullWidth
-              className="sm:min-w-[180px] sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary"
-              onClick={openCreateModal}
-            >
-              {t('hero.create')}
-            </Button>
-          ) : (
-            <Link to="/register" className="w-full sm:w-auto">
-              <Button
-                size="lg"
-                variant="outline"
-                fullWidth
-                className="sm:min-w-[180px] sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary"
-              >
-                {t('hero.create')}
-              </Button>
-            </Link>
-          )}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4"
-        >
-          {statItems.map((stat, i) => (
-            <motion.div
-              key={stat.label}
+            <motion.h1
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.55 + i * 0.08 }}
-              className="rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-md transition-colors hover:bg-white/15 sm:rounded-2xl sm:p-5"
+              transition={{ delay: 0.06, duration: 0.45 }}
+              className="font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
             >
-              <div className="text-xl font-bold text-white sm:text-3xl">{stat.value}</div>
-              <div className="mt-0.5 text-xs text-white/70 sm:mt-1 sm:text-sm">{stat.label}</div>
-            </motion.div>
-          ))}
-        </motion.div>
+              {t('hero.title')}
+            </motion.h1>
 
-        <div className="mt-8 flex justify-center gap-2 sm:mt-10">
-          {slides.map((slide, i) => (
-            <button
-              key={slide.url}
-              type="button"
-              onClick={() => setActiveIndex(i)}
-              aria-label={`Background slide ${i + 1}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === activeIndex ? 'w-8 bg-primary' : 'w-2 bg-white/40 hover:bg-white/60'
-              }`}
-            />
-          ))}
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12, duration: 0.45 }}
+              className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-5 sm:text-lg"
+            >
+              {t('hero.subtitle')}
+            </motion.p>
+
+            {/* Quick Campaign Search */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.18, duration: 0.45 }}
+              className="mt-7 max-w-xl"
+            >
+              <SearchBar />
+            </motion.div>
+
+            {/* Primary & Secondary Actions */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.24, duration: 0.45 }}
+              className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"
+            >
+              <Link to="/search" className="w-full sm:w-auto">
+                <Button size="lg" fullWidth className="sm:w-auto sm:min-w-[190px]">
+                  <span>{t('hero.cta')}</span>
+                  <ArrowRightIcon className="h-4 w-4 shrink-0" />
+                </Button>
+              </Link>
+
+              {isAuthenticated ? (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  fullWidth
+                  className="sm:w-auto sm:min-w-[180px]"
+                  onClick={openCreateModal}
+                >
+                  {t('hero.create')}
+                </Button>
+              ) : (
+                <Link to="/register" className="w-full sm:w-auto">
+                  <Button size="lg" variant="outline" fullWidth className="sm:w-auto sm:min-w-[180px]">
+                    {t('hero.create')}
+                  </Button>
+                </Link>
+              )}
+            </motion.div>
+
+            {/* Unboxed Metadata & Supported Rails */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.32, duration: 0.45 }}
+              className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm"
+            >
+              <span>0% Platform Fee</span>
+              <span aria-hidden>·</span>
+              <span>ZAAD &amp; eDahab</span>
+              <span aria-hidden>·</span>
+              <span>Visa &amp; Mastercard</span>
+              <span aria-hidden>·</span>
+              <span>Document-Verified Causes</span>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Editorial Photography + Docked Featured Campaign */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.14, duration: 0.5 }}
+            className="lg:col-span-6"
+          >
+            <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900 shadow-2xl shadow-slate-950/10 dark:border-slate-800 dark:shadow-black/50">
+              <div className="relative aspect-[16/10] w-full sm:aspect-[16/11] lg:aspect-[5/4]">
+                <AnimatePresence mode="sync">
+                  <motion.img
+                    key={activeFrame.url}
+                    src={activeFrame.url}
+                    alt={activeFrame.alt}
+                    initial={{ opacity: 0, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.9, ease: 'easeOut' }}
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    loading="eager"
+                  />
+                </AnimatePresence>
+
+                <div
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"
+                  aria-hidden
+                />
+
+                {/* Top-right frame selector */}
+                <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-lg bg-slate-950/55 p-1.5 backdrop-blur-md">
+                  {HERO_FRAMES.map((frame, i) => (
+                    <button
+                      key={frame.label}
+                      type="button"
+                      onClick={() => setFrameIndex(i)}
+                      aria-label={`Show ${frame.label}`}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        i === frameIndex ? 'w-6 bg-white' : 'w-2.5 bg-white/45 hover:bg-white/75'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Docked Featured Campaign Spotlight (Overlay on sm+ / stacked below on < sm) */}
+                <div className="hidden sm:block sm:absolute sm:inset-x-5 sm:bottom-5 sm:z-10">
+                  {featuredLoading ? (
+                    <div className="rounded-xl border border-white/15 bg-white/95 p-4 backdrop-blur-md dark:bg-slate-900/95">
+                      <div className="h-3 w-28 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                      <div className="mt-2.5 h-5 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                      <div className="mt-3 h-2 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                    </div>
+                  ) : campaign ? (
+                    <Link
+                      to={`/campaigns/${campaign.slug}`}
+                      className="group block rounded-xl border border-slate-200/80 bg-white/95 p-5 shadow-xl backdrop-blur-md transition-all hover:bg-white dark:border-slate-700/80 dark:bg-slate-900/95 dark:hover:bg-slate-900"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-primary">
+                          {campaign.is_verified && (
+                            <CheckBadgeIcon className="h-4 w-4 text-secondary" />
+                          )}
+                          <span>Featured Campaign</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPinIcon className="h-3.5 w-3.5" />
+                          <span>{campaign.city || campaign.location}</span>
+                        </span>
+                      </div>
+
+                      <h2 className="mt-1.5 font-display text-lg font-bold text-slate-950 transition-colors group-hover:text-primary dark:text-white line-clamp-1">
+                        {campaign.title}
+                      </h2>
+
+                      <div className="mt-3">
+                        <ProgressBar value={campaign.progress_percentage} />
+                      </div>
+
+                      <div className="mt-2.5 flex items-center justify-between gap-3 text-sm tabular-nums">
+                        <div className="text-slate-600 dark:text-slate-300">
+                          <span className="font-bold text-slate-950 dark:text-white">
+                            {formatCurrency(campaign.raised_amount)}
+                          </span>{' '}
+                          raised of {formatCurrency(campaign.goal_amount)}
+                        </div>
+                        <span className="inline-flex items-center gap-1 font-semibold text-primary whitespace-nowrap">
+                          <span>Donate</span>
+                          <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Mobile Stacked Spotlight Card */}
+              <div className="border-t border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:hidden">
+                {featuredLoading ? (
+                  <div>
+                    <div className="h-3 w-28 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                    <div className="mt-2.5 h-5 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                    <div className="mt-3 h-2 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+                  </div>
+                ) : campaign ? (
+                  <Link to={`/campaigns/${campaign.slug}`} className="group block">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-primary">
+                        {campaign.is_verified && (
+                          <CheckBadgeIcon className="h-4 w-4 text-secondary" />
+                        )}
+                        <span>Featured Campaign</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPinIcon className="h-3.5 w-3.5" />
+                        <span>{campaign.city || campaign.location}</span>
+                      </span>
+                    </div>
+
+                    <h2 className="mt-1.5 font-display text-base font-bold text-slate-950 transition-colors group-hover:text-primary dark:text-white line-clamp-1">
+                      {campaign.title}
+                    </h2>
+
+                    <div className="mt-2.5">
+                      <ProgressBar value={campaign.progress_percentage} />
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-3 text-xs tabular-nums">
+                      <div className="text-slate-600 dark:text-slate-300">
+                        <span className="font-bold text-slate-950 dark:text-white">
+                          {formatCurrency(campaign.raised_amount)}
+                        </span>{' '}
+                        raised of {formatCurrency(campaign.goal_amount)}
+                      </div>
+                      <span className="inline-flex items-center gap-1 font-semibold text-primary whitespace-nowrap">
+                        <span>Donate</span>
+                        <ArrowRightIcon className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          </motion.div>
         </div>
+
       </div>
     </section>
   )

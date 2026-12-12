@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'ilacaawi:createCampaignReturnTo'
+const STORAGE_KEY = 'e-cawi:createCampaignReturnTo'
 
 export function saveCreateCampaignReturnPath(path: string) {
   if (!path || path === '/campaigns/create' || path.startsWith('/login')) return

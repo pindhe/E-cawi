@@ -4,4 +4,4 @@ Disallow: /dashboard/
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://caawi.so/sitemap.xml
+Sitemap: https://e-cawi.so/sitemap.xml

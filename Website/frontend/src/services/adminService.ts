@@ -22,7 +22,7 @@ export async function downloadDonationsReport(format: 'excel' | 'pdf'): Promise<
   const url = window.URL.createObjectURL(data)
   const link = document.createElement('a')
   link.href = url
-  link.download = format === 'excel' ? 'ilacaawi_donations.xlsx' : 'ilacaawi_donations.pdf'
+  link.download = format === 'excel' ? 'e-cawi_donations.xlsx' : 'e-cawi_donations.pdf'
   document.body.appendChild(link)
   link.click()
   link.remove()

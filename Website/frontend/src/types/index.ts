@@ -179,6 +179,8 @@ export interface CampaignFilters {
   category?: string
   status?: CampaignStatus
   city?: string
+  location?: string
+  funding_status?: string
   verified?: boolean
   emergency?: boolean
   featured?: boolean
@@ -186,6 +188,11 @@ export interface CampaignFilters {
   ordering?: string
   page?: number
   page_size?: number
+}
+
+export interface LocationOption {
+  name: string
+  count: number
 }
 
 export interface PublicStats {

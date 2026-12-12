@@ -279,9 +279,9 @@ export default function PaymentMethodSelector({
   if (phase === 'select') {
     return (
       <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50/80 px-4 py-3 dark:border-gray-800 dark:bg-gray-900/50">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50/80 px-3.5 py-3 sm:px-4 dark:border-gray-800 dark:bg-gray-900/50">
           <p className="text-sm text-gray-600 dark:text-gray-400">Choose how you would like to pay</p>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 dark:text-green-400">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-green-700 dark:text-green-400">
             <ShieldCheckIcon className="h-4 w-4" />
             Secure checkout
           </span>
@@ -315,20 +315,20 @@ export default function PaymentMethodSelector({
         <button
           type="button"
           onClick={onBackToSelect}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-gray-500 transition hover:bg-gray-100 hover:text-primary dark:hover:bg-gray-800"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-500 transition hover:bg-gray-100 hover:text-primary dark:hover:bg-gray-800"
         >
           <ChevronLeftIcon className="h-4 w-4" />
           Change method
         </button>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-400">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-400">
           <ShieldCheckIcon className="h-3.5 w-3.5" />
           Encrypted
         </span>
       </div>
 
       {!isMobileWallet && (
-        <div className="flex items-center gap-4 rounded-2xl border-2 border-primary/20 bg-gradient-to-r from-primary/5 to-transparent p-4 dark:from-primary/10">
-          <div className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl', selected.iconBg)}>
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-primary/20 bg-gradient-to-r from-primary/5 to-transparent p-3.5 sm:flex-nowrap sm:gap-4 sm:p-4 dark:from-primary/10">
+          <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12', selected.iconBg)}>
             <SelectedIcon className={cn('h-6 w-6', selected.iconColor)} />
           </div>
           <div className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export default function PaymentMethodSelector({
           <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700">
             <div className="bg-slate-800 px-4 py-3 dark:bg-slate-900">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Transfer to</p>
-              <p className="mt-1 font-bold text-white">ilacaawi Trust Account</p>
+              <p className="mt-1 font-bold text-white">E-cawi Trust Account</p>
             </div>
             <div className="space-y-2 bg-gray-50 p-4 text-sm dark:bg-gray-900/50">
               <div className="flex justify-between gap-4">
@@ -381,7 +381,7 @@ export default function PaymentMethodSelector({
               </div>
               <div className="flex justify-between gap-4">
                 <span className="text-gray-500">Name</span>
-                <span className="font-semibold text-gray-900 dark:text-white">ilacaawi East Africa</span>
+                <span className="font-semibold text-gray-900 dark:text-white">E-cawi East Africa</span>
               </div>
             </div>
           </div>
@@ -443,10 +443,10 @@ export default function PaymentMethodSelector({
       <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
         <CheckCircleIcon className="h-4 w-4 shrink-0 text-green-500" />
         <span>
-          {value === 'stripe' && 'Secured by ilacaawi · PCI-compliant card processing'}
-          {value === 'zaad' && 'Secured by ZAAD & ilacaawi · PIN & OTP protected'}
-          {value === 'edahab' && 'Secured by eDahab & ilacaawi · OTP verified'}
-          {value === 'bank' && 'Secured by ilacaawi · Bank transfer verification'}
+          {value === 'stripe' && 'Secured by E-cawi · PCI-compliant card processing'}
+          {value === 'zaad' && 'Secured by ZAAD & E-cawi · PIN & OTP protected'}
+          {value === 'edahab' && 'Secured by eDahab & E-cawi · OTP verified'}
+          {value === 'bank' && 'Secured by E-cawi · Bank transfer verification'}
         </span>
       </div>
     </div>

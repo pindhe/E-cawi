@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 
 interface CardProps {
   children: ReactNode
+  id?: string
   className?: string
   hover?: boolean
   padding?: 'none' | 'xs' | 'sm' | 'md' | 'lg'
@@ -20,6 +21,7 @@ const paddingMap = {
 
 export default function Card({
   children,
+  id,
   className,
   hover = false,
   padding = 'md',
@@ -27,6 +29,7 @@ export default function Card({
 }: CardProps) {
   return (
     <motion.div
+      id={id}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}

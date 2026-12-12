@@ -214,31 +214,31 @@ export default function DonatePage() {
       <SEOHead title={`Checkout - ${campaign?.title || ''}`} />
 
       <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto max-w-3xl px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <Link
               to={`/campaigns/${slug}`}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-700"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 hover:border-primary hover:text-primary dark:border-gray-700"
               aria-label="Back"
             >
               <ArrowLeftIcon className="h-5 w-5" />
             </Link>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Secure Checkout</p>
-              <h1 className="text-xl font-bold sm:text-2xl">{t('donate.title')}</h1>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-primary sm:text-xs">Secure Checkout</p>
+              <h1 className="truncate text-lg font-bold sm:text-2xl">{t('donate.title')}</h1>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-6 pb-12 sm:px-6 sm:py-8">
         {campaign && (
-          <Card padding="md" className="mb-6">
-            <div className="flex gap-3">
-              <img src={getImageUrl(campaign.cover_image)} alt="" className="h-16 w-16 rounded-xl object-cover" />
+          <Card padding="md" className="mb-5 sm:mb-6">
+            <div className="flex items-center gap-3">
+              <img src={getImageUrl(campaign.cover_image)} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{campaign.title}</p>
-                <p className="text-sm text-gray-500">
+                <p className="text-xs text-gray-500 sm:text-sm">
                   {formatCurrency(campaign.raised_amount)} of {formatCurrency(campaign.goal_amount)}
                 </p>
                 <ProgressBar value={campaign.progress_percentage} className="mt-2" />
@@ -247,10 +247,10 @@ export default function DonatePage() {
           </Card>
         )}
 
-        <CheckoutStepper steps={CHECKOUT_STEPS} currentStep={step} className="mb-8" />
+        <CheckoutStepper steps={CHECKOUT_STEPS} currentStep={step} className="mb-6 sm:mb-8" />
 
-        <Card padding="lg">
-          <h2 className="mb-6 text-lg font-bold">{stepTitle}</h2>
+        <Card padding="md" className="sm:!p-8">
+          <h2 className="mb-5 text-base font-bold sm:mb-6 sm:text-lg">{stepTitle}</h2>
 
           <AnimatePresence mode="wait">
             {step === 1 && (
@@ -262,13 +262,13 @@ export default function DonatePage() {
                 className="space-y-6"
               >
                 <p className="text-sm text-gray-500">Choose a preset or enter a custom amount</p>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                   {PRESETS.map(preset => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => { setAmount(preset); setCustomAmount('') }}
-                      className={`rounded-xl py-3.5 text-sm font-bold transition-all sm:text-base ${
+                      className={`min-h-12 rounded-xl py-3 text-base font-bold transition-all ${
                         amount === preset && !customAmount
                           ? 'bg-primary text-white shadow-lg shadow-primary/25'
                           : 'border-2 border-gray-200 bg-white hover:border-primary dark:border-gray-700 dark:bg-gray-900'
@@ -286,11 +286,12 @@ export default function DonatePage() {
                   onChange={e => setCustomAmount(e.target.value)}
                   min={1}
                 />
-                <div className="flex justify-end border-t border-gray-100 pt-6 dark:border-gray-800">
+                <div className="flex justify-end border-t border-gray-100 pt-5 sm:pt-6 dark:border-gray-800">
                   <Button
                     size="lg"
                     disabled={finalAmount <= 0}
                     onClick={() => setStep(2)}
+                    className="min-h-12 w-full sm:w-auto"
                   >
                     Continue →
                   </Button>
@@ -316,12 +317,12 @@ export default function DonatePage() {
                   onTransferReferenceChange={setTransferReference}
                   onContinue={goToStep2Form}
                 />
-                <div className="flex justify-between border-t border-gray-100 pt-6 dark:border-gray-800">
-                  <Button variant="outline" onClick={() => setStep(1)}>
+                <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-between sm:pt-6 dark:border-gray-800">
+                  <Button variant="outline" onClick={() => setStep(1)} className="min-h-11 w-full sm:w-auto">
                     <ChevronLeftIcon className="mr-1 h-4 w-4" />
                     Back
                   </Button>
-                  <Button size="lg" disabled={!paymentMethod} onClick={goToStep2Form}>
+                  <Button size="lg" disabled={!paymentMethod} onClick={goToStep2Form} className="min-h-12 w-full sm:w-auto">
                     Continue →
                   </Button>
                 </div>
@@ -337,7 +338,7 @@ export default function DonatePage() {
                 className="space-y-6"
               >
                 {!user && (
-                  <div className="space-y-4 rounded-2xl border border-gray-200 bg-gray-50/80 p-5 dark:border-gray-700 dark:bg-gray-900/50">
+                  <div className="space-y-4 rounded-2xl border border-gray-200 bg-gray-50/80 p-4 sm:p-5 dark:border-gray-700 dark:bg-gray-900/50">
                     <div>
                       <p className="text-sm font-semibold text-gray-900 dark:text-white">Guest checkout</p>
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">

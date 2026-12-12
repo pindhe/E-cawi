@@ -67,7 +67,7 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
 
             <span className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
-              {variant === 'register' ? 'Join the ilacaawi community' : 'Welcome back to ilacaawi'}
+              {variant === 'register' ? 'Join the E-cawi community' : 'Welcome back to E-cawi'}
             </span>
 
             <h2 className="mt-8 text-4xl font-bold leading-tight xl:text-5xl">
@@ -93,7 +93,7 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
             </div>
           </motion.div>
 
-          <p className="absolute bottom-8 text-sm text-white/50">© 2026 ilacaawi · East Africa</p>
+          <p className="absolute bottom-8 text-sm text-white/50">© 2026 E-cawi · East Africa</p>
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export default function AuthLayout({ children, title, subtitle, variant = 'login
             </div>
 
             <p className="mt-4 text-center text-xs text-gray-400 lg:hidden">
-              {variant === 'register' ? 'Already have an account?' : 'New to ilacaawi?'}{' '}
+              {variant === 'register' ? 'Already have an account?' : 'New to E-cawi?'}{' '}
               <Link to={switchLink.to} className="font-semibold text-primary hover:underline">
                 {switchLink.label}
               </Link>

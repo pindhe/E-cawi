@@ -222,35 +222,36 @@ export default function AdminLayout() {
 
       {/* Main */}
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-gray-200 bg-white/90 px-4 backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/90 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/90 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 lg:hidden dark:text-gray-300 dark:hover:bg-gray-800"
               aria-label="Open menu"
             >
               {sidebarOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
             </button>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-400">ilacaawi Admin</p>
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">{pageTitle}</h1>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400">E-cawi Admin</p>
+              <h1 className="truncate text-base font-bold text-gray-900 dark:text-white sm:text-lg">{pageTitle}</h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {showCreateCampaign && location.pathname !== '/admin/campaigns/create' && (
               <Link to="/admin/campaigns/create">
-                <Button size="sm">
-                  <PlusIcon className="h-4 w-4 mr-1.5" />
-                  Create Campaign
+                <Button size="sm" className="min-h-10 whitespace-nowrap">
+                  <PlusIcon className="h-4 w-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">Create Campaign</span>
+                  <span className="sm:hidden">New</span>
                 </Button>
               </Link>
             )}
             <button
               type="button"
               onClick={toggleTheme}
-              className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}

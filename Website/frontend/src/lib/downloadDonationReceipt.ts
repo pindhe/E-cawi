@@ -47,7 +47,7 @@ export function buildReceiptHtml(data: DonationReceiptData): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ilacaawi Receipt ${escapeHtml(data.receiptNumber)}</title>
+  <title>E-cawi Receipt ${escapeHtml(data.receiptNumber)}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -257,7 +257,7 @@ export function buildReceiptHtml(data: DonationReceiptData): string {
     <div class="header">
       <div class="header-top">
         <div>
-          <div class="brand">ilacaawi East Africa</div>
+          <div class="brand">E-cawi East Africa</div>
           <div class="title">Donation Receipt</div>
           <div class="receipt-no">${escapeHtml(data.receiptNumber)}</div>
         </div>
@@ -274,8 +274,8 @@ export function buildReceiptHtml(data: DonationReceiptData): string {
       </div>
       <p class="thanks">Thank you for your generous donation!</p>
       <div class="footer">
-        <strong>Official receipt</strong> — This document confirms your payment on ilacaawi.<br />
-        Keep it for your records. Questions? <strong>support@ilacaawi.so</strong>
+        <strong>Official receipt</strong> — This document confirms your payment on E-cawi.<br />
+        Keep it for your records. Questions? <strong>support@e-cawi.so</strong>
       </div>
     </div>
   </div>
@@ -308,13 +308,13 @@ export async function downloadDonationReceiptPdf(data: DonationReceiptData): Pro
       responseType: 'blob',
     })
     const blob = new Blob([response.data], { type: 'application/pdf' })
-    downloadBlob(blob, `ilacaawi-receipt-${data.receiptNumber}.pdf`)
+    downloadBlob(blob, `e-cawi-receipt-${data.receiptNumber}.pdf`)
     return 'pdf'
   } catch {
     const html = buildReceiptHtml(data)
     downloadBlob(
       new Blob([html], { type: 'text/html;charset=utf-8' }),
-      `ilacaawi-receipt-${data.receiptNumber}.html`,
+      `e-cawi-receipt-${data.receiptNumber}.html`,
     )
     return 'html'
   }

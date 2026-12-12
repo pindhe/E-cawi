@@ -19,7 +19,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         id={id}
         className={cn(
-          'w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700',
+          'min-h-11 w-full rounded-[14px] border border-gray-200 px-4 py-2.5 text-base sm:text-sm dark:border-gray-700',
           'bg-white dark:bg-gray-800 text-gray-900 dark:text-white',
           'focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary',
           'transition-all duration-200',

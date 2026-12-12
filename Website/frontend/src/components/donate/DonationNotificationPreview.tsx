@@ -20,7 +20,7 @@ export default function DonationNotificationPreview({
   className,
   compact = false,
 }: DonationNotificationPreviewProps) {
-  const hasEmail = sendEmail && !!email?.trim() && email !== 'guest@caawi.so'
+  const hasEmail = sendEmail && !!email?.trim() && email !== 'guest@e-cawi.so' && email !== 'guest@caawi.so'
   const phoneDigits = phone?.replace(/\D/g, '') ?? ''
   const hasSms = sendSms && phoneDigits.length >= 7
 

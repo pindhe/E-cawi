@@ -52,8 +52,8 @@ export default function SearchBar({ large = false, defaultValue = '', syncUrl = 
           onChange={e => setQuery(e.target.value)}
           placeholder={t('nav.search')}
           className={cn(
-            'w-full rounded-xl border border-gray-200 bg-white pr-4 pl-10 dark:border-gray-700 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/50 sm:pl-12',
-            large ? 'py-3 text-base sm:py-4 sm:text-lg' : 'py-2.5',
+            'w-full rounded-xl border border-slate-200 bg-white pr-4 pl-10 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 dark:border-slate-800 dark:bg-slate-900 dark:text-white sm:pl-12',
+            large ? 'py-3 text-base sm:py-4 sm:text-lg' : 'py-2.5 text-sm sm:text-base',
           )}
         />
       </div>

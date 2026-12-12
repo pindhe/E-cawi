@@ -26,8 +26,9 @@ import Modal from '../components/ui/Modal'
 import ImageLightbox from '../components/ui/ImageLightbox'
 import CampaignDonateCard from '../components/campaigns/CampaignDonateCard'
 import FundingProgressCard from '../components/campaigns/FundingProgressCard'
+import LiveDonorWall, { LiveDonorTicker } from '../components/campaigns/LiveDonorWall'
 import { getCampaign, addComment, reportCampaign } from '../services/campaignService'
-import { formatCurrency, formatDate, formatRelativeTime, formatCompactStat, getImageUrl, getCampaignHeroImage, cn } from '../lib/utils'
+import { formatDate, formatRelativeTime, formatCompactStat, getImageUrl, getCampaignHeroImage, cn } from '../lib/utils'
 import { useAuth } from '../contexts/AuthContext'
 import type { UserPublic } from '../types'
 
@@ -85,7 +86,7 @@ export default function CampaignDetailPage() {
       <SEOHead title={campaign.title} description={campaign.description} />
       <div className={cn(
         'campaign-detail-root mx-auto w-full max-w-7xl min-w-0 px-3 py-3 md:px-6 md:py-6 lg:py-8',
-        canDonate ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-8' : 'pb-4 safe-bottom md:pb-8',
+        canDonate ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-8' : 'pb-4 safe-bottom md:pb-8',
       )}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 md:space-y-5">
           {/* Breadcrumb — hidden on small mobile */}
@@ -180,6 +181,8 @@ export default function CampaignDetailPage() {
             </div>
           </div>
 
+          <LiveDonorTicker slug={slug!} donorCount={campaign.donor_count} />
+
           <div className="grid min-w-0 items-start gap-3 md:gap-5 lg:grid-cols-3 lg:gap-8">
             {/* Main column */}
             <div className="min-w-0 space-y-3 md:space-y-5 lg:col-span-2">
@@ -252,7 +255,7 @@ export default function CampaignDetailPage() {
 
               {(campaign.national_id || campaign.hospital_letter || (campaign.documents && campaign.documents.length > 0)) && (
                 <Card padding="xs" className="md:!p-5">
-                  <SectionTitle icon={ShieldCheckIcon} title="Verification Documents" subtitle="Reviewed by ilacaawi team" />
+                  <SectionTitle icon={ShieldCheckIcon} title="Verification Documents" subtitle="Reviewed by E-cawi team" />
                   <div className="space-y-2">
                     {campaign.national_id && (
                       <DocLink href={getImageUrl(campaign.national_id)} label="National ID" />
@@ -282,6 +285,8 @@ export default function CampaignDetailPage() {
                 </Card>
               )}
 
+              <LiveDonorWall campaign={campaign} slug={slug!} canDonate={canDonate} />
+
               <Card padding="xs" className="md:!p-5">
                 <SectionTitle title="Comments" subtitle={`${campaign.comments?.length ?? 0} comments`} />
                 {isAuthenticated ? (
@@ -290,14 +295,14 @@ export default function CampaignDetailPage() {
                       value={comment}
                       onChange={e => setComment(e.target.value)}
                       placeholder="Share your support or ask a question..."
-                      className="flex-1 text-sm"
+                      className="flex-1 text-base sm:text-sm"
                     />
                     <Button
                       onClick={() => commentMutation.mutate()}
                       isLoading={commentMutation.isPending}
                       disabled={!comment.trim()}
                       fullWidth
-                      className="md:w-auto md:self-end"
+                      className="min-h-11 md:w-auto md:self-end"
                     >
                       Post
                     </Button>
@@ -362,7 +367,7 @@ export default function CampaignDetailPage() {
                   <div>
                     <p className="font-semibold text-sm text-gray-900 dark:text-white">Verified & Secure</p>
                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
-                      This campaign was reviewed by ilacaawi. Donations are processed securely via Stripe, ZAAD, or eDahab.
+                      This campaign was reviewed by E-cawi. Donations are processed securely via Stripe, ZAAD, or eDahab.
                     </p>
                   </div>
                 </div>

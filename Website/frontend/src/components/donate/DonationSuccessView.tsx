@@ -212,7 +212,7 @@ export default function DonationSuccessView({
 
         <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-gray-400">
           <HeartIcon className="h-3.5 w-3.5 text-primary" />
-          Secured by ilacaawi
+          Secured by E-cawi
         </p>
       </div>
     </div>

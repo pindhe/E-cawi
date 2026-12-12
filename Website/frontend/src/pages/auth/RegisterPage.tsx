@@ -53,7 +53,7 @@ export default function RegisterPage() {
   return (
     <>
       <SEOHead title="Register" />
-      <AuthLayout title={t('auth.register')} subtitle="Join ilacaawi and start making a difference" variant="register">
+      <AuthLayout title={t('auth.register')} subtitle="Join E-cawi and start making a difference" variant="register">
         <GoogleLoginButton />
 
         <AuthDivider />

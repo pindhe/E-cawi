@@ -368,7 +368,7 @@ export default function CreateCampaignForm({
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-primary/30 dark:border-gray-700 dark:bg-gray-900/50">
             <input type="checkbox" {...register('agreement')} className="mt-0.5 h-5 w-5 shrink-0 rounded accent-primary" />
             <span className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-              I confirm that all information provided is accurate and I agree to ilacaawi&apos;s{' '}
+              I confirm that all information provided is accurate and I agree to E-cawi&apos;s{' '}
               <Link to="/terms" className="font-medium text-primary hover:underline" target="_blank" rel="noopener noreferrer">
                 terms of service
               </Link>
